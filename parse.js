@@ -1,12 +1,27 @@
 /* Client-side offer parser. Nothing leaves the browser. */
 
+export const PHASES = [
+  ["idz", "IDZ, idejna zasnova"],
+  ["dpp", "DPP, projektni pogoji"],
+  ["dgd", "DGD"],
+  ["pzi", "PZI"],
+  ["nadzor", "Nadzor"],
+  ["geodetski", "Geodetski načrt"],
+  ["geomehanika", "Geomehanika"],
+  ["takse", "Takse in prispevki"]
+];
+
 export const CATEGORIES = [
-  ["geodetski", "Geodetski posnetek"],
-  ["meja", "Ureditev parcelne meje"],
-  ["kataster", "Kataster nepremičnin"],
+  ["idz", "IDZ, idejna zasnova"],
   ["dpp", "DPP, projektni pogoji"],
   ["dgd", "DGD, gradbeno dovoljenje"],
   ["pzi", "PZI, projekt za izvedbo"],
+  ["nadzor", "Nadzor"],
+  ["geodetski", "Geodetski načrt"],
+  ["meja", "Ureditev parcelne meje"],
+  ["kataster", "Kataster nepremičnin"],
+  ["geomehanika", "Geomehanika"],
+  ["takse", "Takse in prispevki"],
   ["pzi-arhitektura", "PZI · arhitektura"],
   ["pzi-konstrukcije", "PZI · gradbene konstrukcije"],
   ["pzi-elektro", "PZI · elektro"],
@@ -101,6 +116,10 @@ function companyOf(text) {
 
 function categoryOf(title) {
   const s = norm(title);
+  if (/geomehan/.test(s)) return "geomehanika";
+  if (/taks|prispevek|komunaln/.test(s)) return "takse";
+  if (/nadzor/.test(s)) return "nadzor";
+  if (/\bidz\b|idejn/.test(s)) return "idz";
   if (/geodet/.test(s)) return "geodetski";
   if (/parceln/.test(s) && /mej/.test(s)) return "meja";
   if (/kataster/.test(s)) return "kataster";
@@ -278,12 +297,13 @@ export function parseOfferFromText(raw) {
   const validDays = validMatch ? Number(validMatch[1]) : null;
   const offerRaw = flat.match(/ponudb[ae]\s*št\.?\s*(\d[\d\s]*\/\s*\d{4}|\d[\dA-Za-z]*[-/][\dA-Za-z/\-]+)/i);
   const offerNo = offerRaw ? offerRaw[1].replace(/\s/g, "") : "";
-  const areaMatch = flat.match(/(?:znaša|btp\s*=\s*cca)\s*(\d+(?:[.,]\d+)?)\s*m2/i);
+  const areaMatch = flat.match(/(?:btp|bruto tlorisn\w*|znaša|tlorisn\w*\s*površin\w*)\s*[:=]?\s*(?:cca\s*)?(\d+(?:[.,]\d+)?)\s*m2/i)
+    || flat.match(/(\d+(?:[.,]\d+)?)\s*m2/i);
   const floorsMatch = flat.match(/etažnost\s*:?\s*(P\s*[+:]\s*\d+)/i) || flat.match(/\b(P\s*[+:]\s*\d+)\b/i);
   let floors = floorsMatch ? floorsMatch[1].replace(/\s/g, "").replace(":", "+") : "";
   if (!floors && /dveh etažah|dve etaži/i.test(flat)) floors = "P+1";
   const parcelNo = (flat.match(/parc(?:elna|\.)?\s*št(?:evila|\.)?\s*:?\s*(\d+\/\d+)/i) || [])[1] || "";
-  const ko = ((flat.match(/\bk\.o\.\s*:?\s*([^,•(\n]{3,36})/i) || [])[1] || "").replace(/\s+Namembnost.*/i, "").trim();
+  const ko = ((flat.match(/\bk\.o\.\s*:?\s*(\d+\s+[A-ZŠŽČĆ0-9]{2,}|[A-ZŠŽČĆ][A-Za-zŠŽČĆšžčć]+(?:\s+[A-Za-zŠŽČĆšžčć]+){0,3})/i) || [])[1] || "").replace(/\s+Namembnost.*/i, "").trim();
   let net = null, gross = null, vatRate = null, vatAmount = null, seenVat = false;
   lines.forEach(line => {
     const folded = norm(line);
@@ -313,7 +333,8 @@ export function parseOfferFromText(raw) {
   const exclusions = exclusionsOf(flat);
   const payment = sliceBetween(flat, /Način plačila/i, /Rok izvedbe|Opcija ponudbe|POTRDITEV|Veljavnost ponudbe je/i).replace(/Telefon:\s*[0-9 +\-]{6,22}(?:,\s*email:\s*\S+)?/gi, "");
   const deadlines = sliceBetween(flat, /Rok izvedbe/i, /Opcija ponudbe|Pred predajo|POTRDITEV|VELJAVNOST/i);
-  return {
+  const advanceMatch = flat.match(/(\d{1,2})\s*%\s*avans/i) || flat.match(/avans\w*[^\d]{0,16}(\d{1,2})\s*%/i) || flat.match(/(\d{1,3})\s*odstot\w*\s*ob naro[cč]ilu/i);
+  const offer = {
     company: companyOf(text),
     offerNo,
     date,
@@ -323,20 +344,63 @@ export function parseOfferFromText(raw) {
     vatRate,
     vatAmount,
     gross,
-    area: areaMatch ? parseMoney(areaMatch[1]) : null,
+    area: areaMatch ? parseMoney(String(areaMatch[1]).replace(/\./g, "").replace(",", ".")) : null,
     floors,
     parcel: [parcelNo, ko.trim()].filter(Boolean).join(", k.o. ").replace(", k.o. , k.o. ", ", k.o. "),
+    advance: advanceMatch ? advanceMatch[1] + " %" : "",
     payment: payment.replace(/\s+/g, " ").trim(),
     deadlines: deadlines.replace(/\s+/g, " ").trim(),
     exclusions,
     items: expandSubs(items)
   };
+  if (offer.area != null && offer.area > 100000) offer.area = null;
+  offer.confidence = confidenceOf(offer, flat);
+  offer.checks = audit(offer);
+  return offer;
+}
+
+function confidenceOf(offer, flat) {
+  const has = (value) => value != null && value !== "";
+  return {
+    company: offer.company ? 0.9 : 0.25,
+    offerNo: offer.offerNo ? 0.9 : 0.25,
+    date: /datum/i.test(flat) && offer.date ? 0.92 : offer.date ? 0.6 : 0.25,
+    validDays: offer.validDays ? 0.88 : 0.3,
+    net: offer.net != null ? 0.86 : 0.25,
+    vatRate: offer.vatRate != null ? 0.9 : 0.3,
+    vatAmount: offer.vatAmount != null ? 0.84 : 0.3,
+    gross: offer.gross != null ? 0.86 : 0.25,
+    area: offer.area != null ? 0.8 : 0.3,
+    floors: offer.floors ? 0.75 : 0.3,
+    parcel: offer.parcel ? 0.82 : 0.3,
+    advance: offer.advance ? 0.8 : 0.35
+  };
+}
+
+export function audit(offer) {
+  const checks = [];
+  const sum = Math.round((offer.items || []).filter(item => item.price != null && !item.detail).reduce((total, item) => total + Number(item.price), 0) * 100) / 100;
+  if (offer.net != null && sum > 0) {
+    const ok = Math.abs(sum - Number(offer.net)) < 1;
+    checks.push({ ok, text: ok ? "Seštevek postavk se ujema z neto zneskom." : "Seštevek postavk je " + sum + ", neto v dokumentu je " + offer.net + "." });
+  }
+  if (offer.net != null && offer.vatRate != null && offer.gross != null) {
+    const expect = Math.round(Number(offer.net) * (1 + Number(offer.vatRate) / 100) * 100) / 100;
+    const ok = Math.abs(expect - Number(offer.gross)) < 1.5;
+    checks.push({ ok, text: ok ? "Neto in DDV se ujemata z bruto zneskom." : "Neto z DDV bi bilo " + expect + ", bruto je " + offer.gross + "." });
+  }
+  if (offer.net != null && offer.gross != null && offer.vatAmount != null) {
+    const diff = Math.round((Number(offer.gross) - Number(offer.net)) * 100) / 100;
+    const ok = Math.abs(diff - Number(offer.vatAmount)) < 1.5;
+    checks.push({ ok, text: ok ? "Znesek DDV se ujema z razliko bruto in neto." : "DDV " + offer.vatAmount + " se ne ujema z razliko " + diff + "." });
+  }
+  return checks;
 }
 
 export function blankOffer() {
   return {
     company: "", offerNo: "", date: "", validDays: null, validUntil: "",
     net: null, vatRate: 22, vatAmount: null, gross: null, area: null, floors: "", parcel: "",
-    payment: "", deadlines: "", exclusions: [], items: []
+    payment: "", deadlines: "", exclusions: [], advance: "", items: [], confidence: {}, checks: []
   };
 }

@@ -63,7 +63,21 @@
   td.cheap { background:var(--cheap); font-weight:700; }
   td.miss { color:var(--bad); }
   td input { min-height:36px; padding:6px; }
-  .summary { display:grid; gap:8px; }
+  .summary, .cards3 { display:grid; gap:8px; }
+  .chips { margin-top:10px; }
+  .chip { background:#fff; border:1px solid var(--line); border-radius:999px; padding:6px 12px; min-height:36px; }
+  .chip.on { background:var(--navy); color:#fff; border-color:var(--navy); }
+  .mini { font-weight:500; margin:8px 0 0; }
+  .review { display:grid; gap:12px; }
+  .preview { max-height:70vh; overflow:auto; }
+  .sheet { width:100%; height:auto; border-radius:8px; background:#fff; }
+  td.okcell { color:var(--ok); }
+  .kicker { margin:0; font-size:12px; letter-spacing:.08em; text-transform:uppercase; color:var(--muted); }
+  @media (min-width:900px) {
+    .review { grid-template-columns:minmax(260px,.9fr) 1.1fr; align-items:start; }
+    .preview { position:sticky; top:72px; }
+    .cards3 { grid-template-columns:repeat(3,1fr); }
+  }
   .bar { height:8px; border-radius:99px; background:#e4ded4; overflow:hidden; }
   .bar i { display:block; height:100%; width:0; background:var(--navy); }
   #progress[hidden], [hidden] { display:none !important; }
