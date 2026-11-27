@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="sl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1e3a5f">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Ponudbe">
+<title>Primerjalnik ponudb</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<style>
+  :root {
+    --ink:#1d2430; --muted:#5c6675; --paper:#f3f0ea; --card:#fffcf8;
+    --navy:#1e3a5f; --line:#d9d3c7; --ok:#1f6b45; --warn:#8a4b12; --bad:#8d2f2f;
+    --cheap:#e7f3ea; --safe-t:env(safe-area-inset-top); --safe-b:env(safe-area-inset-bottom);
+  }
+  * { box-sizing:border-box; }
+  html { scroll-behavior:smooth; }
+  body {
+    margin:0; color:var(--ink); background:var(--paper);
+    font:16px/1.45 "Segoe UI", "Helvetica Neue", system-ui, sans-serif;
+  }
+  header {
+    position:sticky; top:0; z-index:4; display:flex; justify-content:space-between; align-items:center; gap:12px;
+    padding:calc(10px + var(--safe-t)) 16px 10px; background:#1e3a5f; color:#f7f4ee;
+  }
+  header h1 { margin:0; font-size:18px; font-weight:650; letter-spacing:-.02em; }
+  header p { margin:2px 0 0; color:#c9d4e2; font-size:12px; }
+  main { width:min(1100px, calc(100% - 24px)); margin:0 auto; padding:16px 0 calc(28px + var(--safe-b)); }
+  h2 { margin:0 0 6px; font-size:22px; letter-spacing:-.02em; }
+  .muted { color:var(--muted); }
+  .row { display:flex; flex-wrap:wrap; gap:8px; align-items:center; }
+  button, .file {
+    font:inherit; border-radius:10px; border:1px solid var(--line); background:var(--card); color:var(--ink);
+    min-height:44px; padding:8px 14px; cursor:pointer;
+  }
+  button.primary, label.file { background:var(--navy); color:#fff; border-color:var(--navy); font-weight:650; }
+  label.file { display:inline-flex; align-items:center; width:auto; }
+  button:disabled { opacity:.45; }
+  button.warn { color:var(--bad); }
+  button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible { outline:3px solid #8eafd4; outline-offset:2px; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:14px; margin:12px 0; }
+  .offer { display:grid; grid-template-columns:auto 1fr auto; gap:10px; align-items:center; }
+  .offer b { display:block; }
+  .tag { display:inline-block; border-radius:999px; padding:2px 8px; font-size:12px; font-weight:650; }
+  .tag.ok { background:#e7f3ea; color:var(--ok); }
+  .tag.warn { background:#f8ecd9; color:var(--warn); }
+  .tag.bad { background:#f8e4e2; color:var(--bad); }
+  label { display:grid; gap:4px; font-size:13px; font-weight:650; margin:8px 0; }
+  input, select, textarea { width:100%; font:inherit; font-size:16px; color:inherit; background:#fff; border:1px solid var(--line); border-radius:10px; padding:10px; }
+  textarea { min-height:72px; }
+  .grid { display:grid; gap:8px; }
+  .item { border-top:1px solid var(--line); padding-top:8px; }
+  .scroll { overflow:auto; border:1px solid var(--line); border-radius:12px; background:#fff; }
+  table { border-collapse:collapse; width:100%; font-size:13px; }
+  th, td { text-align:left; padding:8px 6px; border-bottom:1px solid var(--line); vertical-align:top; }
+  th { background:#f7f4ee; }
+  td:first-child, th:first-child { background:#fffcf8; width:42%; }
+  th:first-child { background:#f7f4ee; }
+  td.cheap { background:var(--cheap); font-weight:700; }
+  td.miss { color:var(--bad); }
+  td input { min-height:36px; padding:6px; }
+  .summary { display:grid; gap:8px; }
+  .bar { height:8px; border-radius:99px; background:#e4ded4; overflow:hidden; }
+  .bar i { display:block; height:100%; width:0; background:var(--navy); }
+  #progress[hidden], [hidden] { display:none !important; }
+  .note { font-size:13px; color:var(--muted); }
+  @media (min-width:800px) {
+    .grid.two { grid-template-columns:1fr 1fr; }
+    .summary { grid-template-columns:1.2fr .8fr; }
+    header h1 { font-size:20px; }
+  }
+  @media print {
+    header, .noprint, button, input, select { display:none !important; }
+    body { background:#fff; }
+    main { width:auto; }
+    .card, .scroll { border:0; }
+    td:first-child, th:first-child { position:static; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <h1>Primerjalnik ponudb</h1>
+    <p>Gradnja in projektna dokumentacija</p>
+  </div>
+  <button id="print" class="noprint" type="button" hidden>Natisni / PDF</button>
+</header>
+<main id="app"></main>
+<div id="progress" class="card" hidden style="position:fixed;left:16px;right:16px;bottom:16px;z-index:6">
+  <p id="progressText" style="margin:0 0 8px">Berem dokument…</p>
+  <div class="bar"><i id="progressFill"></i></div>
+</div>
+<script type="module" src="app.js"></script>
+</body>
+</html>
