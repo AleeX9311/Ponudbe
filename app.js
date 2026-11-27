@@ -183,17 +183,44 @@ function preprocess(source) {
   ctx.putImageData(image, 0, 0);
   return canvas;
 }
-async function readFile(file) {
-  if (/^image\//.test(file.type) || /\.(png|jpe?g|webp|gif)$/i.test(file.name)) {
-    setProgress("Prepoznavam sliko…", 0.2);
-    const url = await new Promise(resolve => {
-      const reader = new FileReader();
-      reader.onload = () => resolve(reader.result);
-      reader.readAsDataURL(file);
+function isPdf(file) {
+  return file.type === "application/pdf" || /\.pdf$/i.test(file.name || "");
+}
+function isImage(file) {
+  return /^image\//.test(file.type || "") || /\.(png|jpe?g|webp|gif|heic|heif)$/i.test(file.name || "");
+}
+async function imageToJpeg(file) {
+  const url = URL.createObjectURL(file);
+  try {
+    const img = await new Promise((resolve, reject) => {
+      const el = new Image();
+      el.onload = () => resolve(el);
+      el.onerror = () => reject(new Error("Fotografije ni bilo mogoče odpreti. V Datotekah jo shrani kot JPEG ali PDF."));
+      el.src = url;
     });
-    const text = await ocrImage(url, ratio => setProgress("Prepoznavam sliko… " + Math.round(ratio * 100) + " %", 0.2 + ratio * 0.7));
-    const bytes = await fetch(url).then(response => response.arrayBuffer());
-    return finishDraft(parseOfferFromText(text), text, { name: file.name, type: file.type || "image/jpeg", data: bytes }, url);
+    const canvas = document.createElement("canvas");
+    const max = 2200;
+    const scale = Math.min(1, max / Math.max(img.naturalWidth || img.width, img.naturalHeight || img.height, 1));
+    canvas.width = Math.max(1, Math.round((img.naturalWidth || img.width) * scale));
+    canvas.height = Math.max(1, Math.round((img.naturalHeight || img.height) * scale));
+    canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
+    const jpeg = canvas.toDataURL("image/jpeg", 0.92);
+    const bytes = await (await fetch(jpeg)).arrayBuffer();
+    return { jpeg, bytes };
+  } finally {
+    URL.revokeObjectURL(url);
+  }
+}
+async function readFile(file) {
+  if (!isPdf(file) && !isImage(file)) {
+    throw new Error("»" + (file.name || "Datoteka") + "« ni podprta. Izberi PDF ali sliko (JPEG, PNG, HEIC).");
+  }
+  if (isImage(file)) {
+    setProgress("Prepoznavam sliko…", 0.2);
+    const decoded = await imageToJpeg(file);
+    const text = await ocrImage(decoded.jpeg, ratio => setProgress("Prepoznavam sliko… " + Math.round(ratio * 100) + " %", 0.2 + ratio * 0.7));
+    const original = await file.arrayBuffer();
+    return finishDraft(parseOfferFromText(text), text, { name: file.name, type: file.type || "image/jpeg", data: original }, decoded.jpeg);
   }
   const buffer = await file.arrayBuffer();
   const stored = buffer.slice(0);
@@ -248,27 +275,35 @@ function paintHome() {
     return `<article class="card offer">
       <input type="checkbox" data-pick="${offer.id}" ${selected.has(offer.id) ? "checked" : ""} aria-label="Izberi ${esc(title)}">
       <div><b>${esc(title)}</b><span class="muted">${esc(offer.company || "")} · ${esc(offer.offerNo || "brez številke")} · ${esc(slDate(offer.date) || "brez datuma")}</span><br><span class="tag ${state.cls}">${esc(state.text)}</span></div>
-      <div style="text-align:right"><b>${euro(offer.gross)}</b><br>
-        <button type="button" data-edit="${offer.id}">Uredi</button>
-        <button type="button" data-rename="${offer.id}">Preimenuj</button>
-        <button class="warn" type="button" data-del="${offer.id}">Izbriši</button>
+      <div>
+        <div class="price">${euro(offer.gross)}</div>
+        <div class="actions">
+          <button type="button" data-edit="${offer.id}">Uredi</button>
+          <button type="button" data-rename="${offer.id}">Preimenuj</button>
+          <button class="warn" type="button" data-del="${offer.id}">Izbriši</button>
+        </div>
         <label class="mini">Mapa<select data-move="${offer.id}">${folderChoices.replace(`value="${offer.folderId || ""}"`, `value="${offer.folderId || ""}" selected`)}</select></label>
       </div>
     </article>`;
   }).join("");
   const current = folders.find(folder => folder.id === folderId);
-  app.innerHTML = `<div class="row noprint">
-      <label class="file primary">Naloži ponudbo<input id="files" type="file" accept="application/pdf,image/*" multiple hidden></label>
-      <button type="button" id="compare" ${[...selected].filter(id => shown.some(offer => offer.id === id)).length < 2 ? "disabled" : ""}>Primerjaj</button>
+  app.innerHTML = `<label class="drop noprint">
+      <input id="files" type="file" accept=".pdf,.png,.jpg,.jpeg,.heic,.heif,.webp,.gif,application/pdf,image/*,image/heic,image/heif" multiple>
+      <svg class="glyph" viewBox="0 0 48 48" fill="none" aria-hidden="true"><rect x="8" y="6" width="24" height="32" rx="4" stroke="currentColor" stroke-width="2"/><path d="M16 16h8M16 22h8M16 28h5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="34" cy="34" r="8" fill="#fffaf4" stroke="currentColor" stroke-width="2"/><path d="M34 30v8M30 34h8" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+      <strong>Naloži ponudbo</strong>
+      <span>PDF ali fotografija iz Datotek, Fotografij ali kamere. Lahko izbereš več datotek naenkrat, tudi HEIC.</span>
+    </label>
+    <div class="row noprint">
+      <button class="primary" type="button" id="compare" ${[...selected].filter(id => shown.some(offer => offer.id === id)).length < 2 ? "disabled" : ""}>Primerjaj</button>
       <button type="button" id="newFolder">Nova mapa</button>
       ${current ? `<button type="button" id="renameFolder">Preimenuj mapo</button><button class="warn" type="button" id="deleteFolder">Izbriši mapo</button>` : ""}
-      <button type="button" id="export">Izvozi</button>
-      <label class="file">Uvozi<input id="import" type="file" accept="application/json" hidden></label>
+      <button type="button" id="export">Izvozi kopijo</button>
+      <label class="file">Uvozi kopijo<input id="import" type="file" accept=".json,application/json,text/plain,application/octet-stream"></label>
       <button type="button" id="sample">Izmišljen primer</button>
     </div>
     <div class="row chips">${chips}</div>
     <p class="note">Ponudbe in izvirne datoteke ostanejo v tem brskalniku. Izvoz shrani kopijo za drug telefon.</p>
-    ${cards || `<article class="card"><h2>V tej mapi še ni ponudb</h2><p class="muted">Naloži PDF ali fotografijo. Pred shranjevanjem preveri polja ob predogledu dokumenta.</p></article>`}`;
+    ${cards || `<article class="card"><h2>Še ni ponudb</h2><p class="muted">Zgoraj izberi PDF ali fotografijo. Pred shranjevanjem preveri vsako polje ob predogledu.</p></article>`}`;
   document.getElementById("files").onchange = async (event) => {
     const files = [...event.target.files];
     event.target.value = "";
@@ -665,7 +700,17 @@ async function importBackup(event) {
   const file = event.target.files && event.target.files[0];
   event.target.value = "";
   if (!file) return;
-  const payload = JSON.parse(await file.text());
+  if (!/\.json$/i.test(file.name || "") && !/json|text\/plain|octet-stream/i.test(file.type || "")) {
+    alert("Ta datoteka ni kopija ponudb. V Datotekah izberi datoteko .json.");
+    return;
+  }
+  let payload;
+  try { payload = JSON.parse(await file.text()); }
+  catch { alert("Te datoteke ne znam prebrati. Kopija mora biti datoteka .json iz izvoza."); return; }
+  if (!payload || !Array.isArray(payload.offers)) {
+    alert("Ta datoteka ni kopija ponudb. Izvozi jo v aplikaciji in jo nato uvozi.");
+    return;
+  }
   for (const folder of payload.folders || []) await saveFolder(folder);
   for (const offer of payload.offers || []) {
     if (offer.file && offer.file.base64) {

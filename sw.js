@@ -1,4 +1,4 @@
-const CACHE = "ponudbe-site-v2";
+const CACHE = "ponudbe-site-v3";
 const SHELL = ["./index.html", "./app.js", "./parse.js", "./manifest.json", "./icon-192.png", "./icon-512.png", "./apple-touch-icon.png"];
 
 self.addEventListener("install", event => {
