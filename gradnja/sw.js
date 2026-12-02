@@ -1,4 +1,4 @@
-const CACHE = "gradnja-site-v3";
+const CACHE = "gradnja-site-v4";
 const SHELL = ["./index.html", "./styles.css", "./app.js", "./plan.js", "./cloud.js", "./config.js", "./vendor/supabase.js", "./vendor/three.js", "./fonts/InterVariable.woff2", "./manifest.json", "./icon-192.png", "./icon-512.png", "./apple-touch-icon.png"];
 
 self.addEventListener("install", event => {

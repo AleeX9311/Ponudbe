@@ -1,5 +1,5 @@
 import { configureCloud, currentUser, isConfigured, queueCloud, signInEmail, signInGoogle, signOutCloud, startCloud } from "./cloud.js";
-import { createDefaultPlan, mountPlan } from "./plan.js";
+import { PLAN_SKETCH, createDefaultPlan, mountPlan } from "./plan.js";
 
 const FILE_ACCEPT = ".pdf,.png,.jpg,.jpeg,.heic,.heif,.webp,.gif,application/pdf,image/*,image/heic,image/heif";
 const CAMERA_ACCEPT = "image/*,.heic,.heif,image/heic,image/heif";
@@ -500,6 +500,15 @@ async function seed() {
   for (const entry of data.diary) await put("diary", entry);
   sortData();
 }
+async function ensurePlan() {
+  const current = data.plans[0];
+  if (current?.sketch === PLAN_SKETCH) return;
+  const fresh = createDefaultPlan();
+  if (current?.id) fresh.id = current.id;
+  if (current?.theme) fresh.theme = current.theme;
+  data.plans = [fresh];
+  await save("plans", fresh);
+}
 async function load() {
   data.project = await get("meta", "project");
   if (!data.project) await seed();
@@ -513,7 +522,7 @@ async function load() {
     data.files = await all("files");
   }
   data.plans = await all("plans");
-  if (!data.plans.length) await save("plans", createDefaultPlan());
+  await ensurePlan();
   if (data.plans[0]?.theme === "dark") document.body.dataset.theme = "dark";
   sortData();
 }
@@ -991,7 +1000,7 @@ function moreHtml() {
   ];
   return `<div class="tiles">${tiles.map(([view, glyph, title, text]) => `<button type="button" class="tile" data-go="${view}"><span class="tile-icon">${icon(glyph)}</span><span class="tile-copy"><b>${title}</b><small>${text}</small></span>${icon("arrow")}</button>`).join("")}
     <a class="tile" href="../"><span class="tile-icon">${icon("home")}</span><span class="tile-copy"><b>Primerjalnik ponudb</b><small>PDF-ji in fotografije ponudb</small></span>${icon("arrow")}</a>
-    <p class="muted small">Različica 3. Načrt, faze in računi ostanejo v telefonu, v oblak pa gredo po prijavi.</p></div>`;
+    <p class="muted small">Različica 4. Načrt je približen in ga lahko popraviš. V oblak gre po prijavi.</p></div>`;
 }
 function backupHtml() {
   return `<div class="stack">
