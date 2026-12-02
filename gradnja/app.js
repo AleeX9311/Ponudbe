@@ -1,4 +1,5 @@
 import { configureCloud, currentUser, isConfigured, queueCloud, signInEmail, signInGoogle, signOutCloud, startCloud } from "./cloud.js";
+import { createDefaultPlan, mountPlan } from "./plan.js";
 
 const FILE_ACCEPT = ".pdf,.png,.jpg,.jpeg,.heic,.heif,.webp,.gif,application/pdf,image/*,image/heic,image/heif";
 const CAMERA_ACCEPT = "image/*,.heic,.heif,image/heic,image/heif";
@@ -7,9 +8,9 @@ const STATUSES = [["caka", "Čaka"], ["vteku", "V teku"], ["koncano", "Končano"
 const OFFER_STATUSES = [["osnutek", "Osnutek"], ["poslano", "Poslano"], ["sprejeta", "Sprejeta"], ["zavrnjena", "Zavrnjena"]];
 const CATEGORIES = [["dokumentacija", "Projektna dokumentacija"], ["dovoljenja", "Dovoljenja"], ["pogodbe", "Pogodbe"], ["nacrti", "Načrti"], ["drugo", "Drugo"]];
 const WEATHER = [["", "Ni zabeleženo"], ["soncno", "Sončno"], ["delno", "Delno oblačno"], ["oblacno", "Oblačno"], ["dez", "Dež"], ["sneg", "Sneg"], ["veter", "Veter"]];
-const ROOTS = ["dashboard", "phases", "invoices", "diary", "more"];
+const ROOTS = ["dashboard", "plan", "phases", "invoices", "diary", "more"];
 const TITLES = {
-  dashboard: "Pregled", phases: "Faze", phase: "Faza", invoices: "Računi", invoice: "Račun",
+  dashboard: "Pregled", plan: "Načrt", phases: "Faze", phase: "Faza", invoices: "Računi", invoice: "Račun",
   costs: "Stroški", diary: "Dnevnik", diaryForm: "Zapis", documents: "Dokumenti", document: "Dokument",
   contacts: "Izvajalci", contact: "Stik", search: "Iskanje", project: "Projekt", more: "Več",
   backup: "Kopija", offer: "Ponudba", account: "Oblak"
@@ -36,7 +37,8 @@ const HINTS = {
   ud: "Za manj zahtevno stavbo se uporabno dovoljenje pogosto izda na podlagi dokumentacije in izjav, brez tehničnega pregleda. Pregled se opravi za zahtevne objekte ali če ga zahtevaš sam."
 };
 
-const data = { project: null, phases: [], invoices: [], offers: [], documents: [], contacts: [], diary: [], files: [] };
+const data = { project: null, phases: [], invoices: [], offers: [], documents: [], contacts: [], diary: [], files: [], plans: [] };
+let planUi = null;
 const ui = {
   view: "dashboard", id: null, q: "", pay: "all", phaseFilter: "", contactFilter: "", docCat: "all",
   form: null, pending: [], presetPhase: "", returnTo: "invoices", returnId: null, focus: ""
@@ -327,10 +329,10 @@ function phaseMark(phase) {
 
 function openDb() {
   return new Promise((resolve, reject) => {
-    const request = indexedDB.open("gradnja", 2);
+    const request = indexedDB.open("gradnja", 3);
     request.onupgradeneeded = () => {
       const database = request.result;
-      for (const name of ["meta", "phases", "invoices", "offers", "documents", "contacts", "diary", "files", "tombstones"]) {
+      for (const name of ["meta", "phases", "invoices", "offers", "documents", "contacts", "diary", "files", "plans", "tombstones"]) {
         if (!database.objectStoreNames.contains(name)) database.createObjectStore(name, { keyPath: "id" });
       }
     };
@@ -393,7 +395,7 @@ function remove(store, id, opts = {}) {
 }
 async function wipe() {
   await chain;
-  for (const store of ["meta", "phases", "invoices", "offers", "documents", "contacts", "diary", "files", "tombstones"]) await clearStore(store);
+  for (const store of ["meta", "phases", "invoices", "offers", "documents", "contacts", "diary", "files", "plans", "tombstones"]) await clearStore(store);
   revokeAll();
   data.project = null;
   data.phases = [];
@@ -403,6 +405,7 @@ async function wipe() {
   data.contacts = [];
   data.diary = [];
   data.files = [];
+  data.plans = [];
 }
 function sortData() {
   data.phases.sort((a, b) => (a.order || 0) - (b.order || 0));
@@ -499,14 +502,19 @@ async function seed() {
 }
 async function load() {
   data.project = await get("meta", "project");
-  if (!data.project) { await seed(); return; }
-  data.phases = await all("phases");
-  data.invoices = await all("invoices");
-  data.offers = await all("offers");
-  data.documents = await all("documents");
-  data.contacts = await all("contacts");
-  data.diary = await all("diary");
-  data.files = await all("files");
+  if (!data.project) await seed();
+  else {
+    data.phases = await all("phases");
+    data.invoices = await all("invoices");
+    data.offers = await all("offers");
+    data.documents = await all("documents");
+    data.contacts = await all("contacts");
+    data.diary = await all("diary");
+    data.files = await all("files");
+  }
+  data.plans = await all("plans");
+  if (!data.plans.length) await save("plans", createDefaultPlan());
+  if (data.plans[0]?.theme === "dark") document.body.dataset.theme = "dark";
   sortData();
 }
 
@@ -598,6 +606,7 @@ function dashboardHtml() {
     </section>
     ${cloudNote}
     ${current ? `<button type="button" class="phasecard span" data-go="phase" data-id="${current.id}" style="--accent:${currentMark.color}">${currentMark.html}<span class="body"><span class="name">${esc(current.name)}</span><span class="muted small">${doneChecks} od ${checks.length} opravil · ${esc(project.place || "")}</span></span></button>` : ""}
+    <button type="button" class="tile span" data-go="plan"><span class="tile-icon">${icon("ruler")}</span><span class="tile-copy"><b>Načrt prizidka</b><small>Tloris, 3D, prerez in predračun</small></span>${icon("arrow")}</button>
     <div class="actions3 span">
       <button type="button" class="primary" data-go="invoice" data-phase="current">${icon("camera")}<span>Račun</span></button>
       <button type="button" data-go="diaryForm">${icon("book")}<span>Dnevnik</span></button>
@@ -982,7 +991,7 @@ function moreHtml() {
   ];
   return `<div class="tiles">${tiles.map(([view, glyph, title, text]) => `<button type="button" class="tile" data-go="${view}"><span class="tile-icon">${icon(glyph)}</span><span class="tile-copy"><b>${title}</b><small>${text}</small></span>${icon("arrow")}</button>`).join("")}
     <a class="tile" href="../"><span class="tile-icon">${icon("home")}</span><span class="tile-copy"><b>Primerjalnik ponudb</b><small>PDF-ji in fotografije ponudb</small></span>${icon("arrow")}</a>
-    <p class="muted small">Različica 2. Telefon hrani kopijo. V oblak gre šele, ko si prijavljen.</p></div>`;
+    <p class="muted small">Različica 3. Načrt, faze in računi ostanejo v telefonu, v oblak pa gredo po prijavi.</p></div>`;
 }
 function backupHtml() {
   return `<div class="stack">
@@ -995,6 +1004,7 @@ function backupHtml() {
 }
 function viewHtml() {
   switch (ui.view) {
+    case "plan": return `<div id="planHost" class="plan-host"></div>`;
     case "phases": return phasesHtml();
     case "phase": return phaseHtml();
     case "invoices": return invoicesHtml();
@@ -1094,6 +1104,7 @@ function paintChrome() {
     sync.textContent = ui.syncText || (isConfigured() ? "Ni prijavljen" : "Samo v telefonu");
     sync.dataset.kind = ui.syncKind || (isConfigured() ? "signedout" : "local");
   }
+  document.body.classList.toggle("plan-mode", ui.view === "plan");
   const root = ROOTS.includes(ui.view);
   document.getElementById("back").hidden = root;
   document.getElementById("searchBtn").hidden = ui.view === "search";
@@ -1112,8 +1123,17 @@ function paint(opts = {}) {
     const active = document.activeElement;
     const restore = opts.keepScroll && active && (active.tagName === "INPUT" || active.tagName === "TEXTAREA") && active.type !== "file" && active.type !== "checkbox" ? (active.id || active.name) : "";
     sortData();
+    if (planUi) { planUi.destroy(); planUi = null; }
     document.getElementById("app").innerHTML = `<div class="view${opts.keepScroll ? " still" : ""}">${viewHtml()}</div>`;
     paintChrome();
+    if (ui.view === "plan" && data.plans[0]) {
+      planUi = mountPlan(document.getElementById("planHost"), {
+        project: data.project,
+        plan: data.plans[0],
+        persist: plan => save("plans", plan),
+        applyBudget: amounts => applyPlanBudget(amounts)
+      });
+    }
     bindImages();
     liveSplit();
     if (opts.keepScroll) {
@@ -1500,7 +1520,7 @@ async function exportBackup() {
     const payload = {
       app: "gradnja", version: 1, exportedAt: new Date().toISOString(), project: data.project,
       phases: data.phases, invoices: data.invoices, offers: data.offers, documents: data.documents,
-      contacts: data.contacts, diary: data.diary, files
+      contacts: data.contacts, diary: data.diary, plans: data.plans, files
     };
     const blob = new Blob([JSON.stringify(payload)], { type: "application/json" });
     const filename = "gradnja-kopija-" + todayIso() + ".json";
@@ -1549,6 +1569,9 @@ async function importBackup(file) {
   }
   data.files = [];
   for (const item of files) await save("files", item);
+  data.plans = [];
+  for (const plan of payload.plans || []) await save("plans", plan);
+  if (!data.plans.length) await save("plans", createDefaultPlan());
   sortData();
   ui.form = null;
   ui.pending = [];
@@ -1564,7 +1587,7 @@ async function touchAll() {
     data.project.dirty = true;
     await put("meta", data.project);
   }
-  for (const store of ["phases", "invoices", "offers", "documents", "contacts", "diary", "files"]) {
+  for (const store of ["phases", "invoices", "offers", "documents", "contacts", "diary", "files", "plans"]) {
     for (const row of data[store] || []) {
       row.updated_at = now;
       row.dirty = true;
@@ -1576,10 +1599,28 @@ async function touchAll() {
 async function drop(store, id) {
   await tx(store, "readwrite", objectStore => objectStore.delete(id));
 }
+async function applyPlanBudget(amounts) {
+  const lines = [
+    ["temelj", amounts.temelj, "Beton temeljne plošče iz načrta."],
+    ["stene-p", amounts.steneP, "Opeka pritličja iz načrta."],
+    ["stene-n", amounts.steneN, "Opeka nadstropja iz načrta."],
+    ["streha", amounts.streha, "Ravna streha in izolacija iz načrta."]
+  ];
+  for (const [id, value, note] of lines) {
+    const phase = byId(data.phases, id);
+    if (!phase) continue;
+    phase.budget = Math.round(value);
+    const kept = (phase.notes || "").split("\n").filter(line => !line.startsWith("Predračun iz načrta:"));
+    kept.push("Predračun iz načrta: " + euro(value) + ". " + note);
+    phase.notes = kept.filter(Boolean).join("\n");
+    await save("phases", phase);
+  }
+  alert("Zneske sem vpisal v proračun temelja, sten in strehe. Odpri Stroške, če jih želiš popraviti.");
+}
 function tombstoneSnapshot() {
   const now = new Date().toISOString();
   const rows = [];
-  for (const store of ["phases", "invoices", "offers", "documents", "contacts", "diary", "files"]) {
+  for (const store of ["phases", "invoices", "offers", "documents", "contacts", "diary", "files", "plans"]) {
     for (const row of data[store] || []) rows.push({ id: store + ":" + row.id, store, rowId: row.id, updated_at: now });
   }
   if (data.project) rows.push({ id: "projects:" + (data.project.id || "project"), store: "projects", rowId: data.project.id || "project", updated_at: now });
@@ -1591,6 +1632,8 @@ async function resetSample() {
   await wipe();
   for (const tomb of oldTombs) await put("tombstones", tomb);
   await seed();
+  data.plans = [];
+  await save("plans", createDefaultPlan());
   await touchAll();
   ui.form = null;
   ui.pending = [];

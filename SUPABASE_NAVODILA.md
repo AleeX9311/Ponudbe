@@ -19,7 +19,7 @@ Ko končaš, mi pošlji samo dve stvari: naslov projekta in javni ključ. Skrivn
 4. Prilepi ga v prazno okno in pritisni **Run**.
 5. Spodaj mora pisati **Success**. Če piše napaka, mi pošlji sliko besedila.
 
-S tem dobiš tabele za projekt, faze, račune, ponudbe, dokumente, stike, dnevnik in datoteke. Vsak vidi samo svoje vrstice. Datoteke gredo v zaseben prostor `gradnja-files`.
+S tem dobiš tabele za projekt, faze, račune, ponudbe, dokumente, stike, dnevnik, načrt in datoteke. Vsak vidi samo svoje vrstice. Datoteke gredo v zaseben prostor `gradnja-files`. Če si SQL že pognal pred načrtom, ga poženi še enkrat: ukazi so varni in dodajo manjkajočo tabelo `plans`.
 
 ## 3. Dovoli prijavo z Google
 

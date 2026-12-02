@@ -64,6 +64,15 @@ create table if not exists public.diary (
   primary key (user_id, id)
 );
 
+create table if not exists public.plans (
+  id text not null,
+  user_id uuid not null references auth.users (id) on delete cascade,
+  payload jsonb not null default '{}'::jsonb,
+  updated_at timestamptz not null default now(),
+  deleted_at timestamptz,
+  primary key (user_id, id)
+);
+
 create table if not exists public.files (
   id text not null,
   user_id uuid not null references auth.users (id) on delete cascade,
@@ -77,7 +86,7 @@ do $$
 declare
   t text;
 begin
-  foreach t in array array['projects','phases','invoices','offers','documents','contacts','diary','files']
+  foreach t in array array['projects','phases','invoices','offers','documents','contacts','diary','files','plans']
   loop
     execute format('create index if not exists %I on public.%I (user_id, updated_at)', t || '_updated_idx', t);
     execute format('alter table public.%I enable row level security', t);

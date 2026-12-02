@@ -1,6 +1,6 @@
 import { SUPABASE_ANON_KEY, SUPABASE_URL } from "./config.js";
 
-const TABLES = ["phases", "invoices", "offers", "documents", "contacts", "diary", "files"];
+const TABLES = ["phases", "invoices", "offers", "documents", "contacts", "diary", "files", "plans"];
 let hooks = null;
 let client = null;
 let user = null;
