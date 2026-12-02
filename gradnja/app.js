@@ -1,3 +1,5 @@
+import { configureCloud, currentUser, isConfigured, queueCloud, signInEmail, signInGoogle, signOutCloud, startCloud } from "./cloud.js";
+
 const FILE_ACCEPT = ".pdf,.png,.jpg,.jpeg,.heic,.heif,.webp,.gif,application/pdf,image/*,image/heic,image/heif";
 const CAMERA_ACCEPT = "image/*,.heic,.heif,image/heic,image/heif";
 const GROUPS = [["priprava", "Priprava in dovoljenja"], ["gradnja", "Gradnja"], ["zakljucek", "Zaključek"], ["dodatno", "Dodatno"]];
@@ -10,7 +12,7 @@ const TITLES = {
   dashboard: "Pregled", phases: "Faze", phase: "Faza", invoices: "Računi", invoice: "Račun",
   costs: "Stroški", diary: "Dnevnik", diaryForm: "Zapis", documents: "Dokumenti", document: "Dokument",
   contacts: "Izvajalci", contact: "Stik", search: "Iskanje", project: "Projekt", more: "Več",
-  backup: "Kopija", offer: "Ponudba"
+  backup: "Kopija", offer: "Ponudba", account: "Oblak"
 };
 const HINTS = {
   izp: "Zasnova, s katero se zmenita obseg in videz. Ni obvezna, je pa dobra osnova za DGD.",
@@ -211,7 +213,26 @@ function icon(name) {
     arrow: '<path d="M5 12h14M13 6l6 6-6 6"/>',
     x: '<path d="M6 6l12 12M18 6 6 18"/>',
     book: '<path d="M7 3h11v18H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z"/><path d="M11 8h5M11 12h5"/>',
-    chart: '<path d="M4 19V5M4 19h16"/><path d="M8 16v-5M12 16V8M16 16v-7"/>'
+    chart: '<path d="M4 19V5M4 19h16"/><path d="M8 16v-5M12 16V8M16 16v-7"/>',
+    pencil: '<path d="M4 20h4l10-10-4-4L4 16v4z"/><path d="m13 7 4 4"/>',
+    doc: '<path d="M7 3h7l5 5v13H7Z"/><path d="M14 3v5h5M9 13h6M9 17h4"/>',
+    shield: '<path d="M12 3 5 6v6c0 4 3 6.5 7 8 4-1.5 7-4 7-8V6l-7-3z"/>',
+    ruler: '<path d="M4 16 16 4l4 4L8 20H4v-4z"/><path d="m8 12 1.5 1.5M11 9l1.5 1.5"/>',
+    flag: '<path d="M6 21V4"/><path d="M6 5h11l-2 3 2 3H6"/>',
+    pin: '<path d="M12 21s6-5.2 6-10a6 6 0 1 0-12 0c0 4.8 6 10 6 10z"/><circle cx="12" cy="11" r="1.6"/>',
+    shovel: '<path d="M14 3 9 8l2 2-6 6v3h3l6-6 2 2 5-5"/>',
+    layers: '<path d="m12 3 8 4-8 4-8-4 8-4z"/><path d="m4 12 8 4 8-4M4 16l8 4 8-4"/>',
+    wall: '<path d="M4 8h16M4 14h16M4 20h16M9 4v4M15 8v6M8 14v6"/>',
+    square: '<rect x="5" y="5" width="14" height="14" rx="2"/>',
+    building: '<path d="M5 20V6l7-3 7 3v14"/><path d="M9 20v-4h6v4M9 9h.01M12 9h.01M15 9h.01M9 13h.01M12 13h.01M15 13h.01"/>',
+    roof: '<path d="M3 12 12 4l9 8"/><path d="M6 11v8h12v-8"/>',
+    window: '<rect x="4" y="4" width="16" height="16" rx="2"/><path d="M12 4v16M4 12h16"/>',
+    bolt: '<path d="M13 2 4 14h7l-1 8 9-12h-7l1-8z"/>',
+    brush: '<path d="M14 4c2 2 2 5 0 7l-7 7H4v-3l7-7c2-2 5-2 7-1z"/>',
+    check: '<circle cx="12" cy="12" r="8"/><path d="m8.5 12 2.2 2.2 4.8-5"/>',
+    folder: '<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/>',
+    badge: '<circle cx="12" cy="9" r="5"/><path d="m8 13 1 8 3-2 3 2 1-8"/>',
+    cloud: '<path d="M7 18h10a4 4 0 0 0 .4-8 6 6 0 0 0-11.5 1.5A3.5 3.5 0 0 0 7 18z"/>'
   };
   return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${paths[name] || ""}</svg>`;
 }
@@ -283,15 +304,33 @@ function ring(ratio) {
   const c = 2 * Math.PI * r;
   const off = c * (1 - Math.max(0, Math.min(1, ratio)));
   const shown = Math.round(ratio * 100);
-  return `<div class="ringwrap" role="img" aria-label="${shown} odstotkov"><svg viewBox="0 0 88 88" aria-hidden="true"><circle cx="44" cy="44" r="${r}" fill="none" stroke="#e4d9cc" stroke-width="7"></circle><circle cx="44" cy="44" r="${r}" fill="none" stroke="#6e2d36" stroke-width="7" stroke-linecap="round" stroke-dasharray="${c.toFixed(1)}" stroke-dashoffset="${off.toFixed(1)}" transform="rotate(-90 44 44)"></circle></svg><b>${shown}<small>%</small></b></div>`;
+  return `<div class="ringwrap" role="img" aria-label="${shown} odstotkov"><svg viewBox="0 0 88 88" aria-hidden="true"><circle cx="44" cy="44" r="${r}" fill="none" stroke="rgba(255,255,255,.22)" stroke-width="7"></circle><circle cx="44" cy="44" r="${r}" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" stroke-dasharray="${c.toFixed(1)}" stroke-dashoffset="${off.toFixed(1)}" transform="rotate(-90 44 44)"></circle></svg><b>${shown}<small>%</small></b></div>`;
+}
+const PHASE_FACE = {
+  izp: ["#5856d6", "pencil"], dgd: ["#007aff", "doc"], gd: ["#32ade6", "shield"], pzi: ["#00c7be", "ruler"],
+  prijava: ["#30b0c7", "flag"], zakolicba: ["#34c759", "pin"], izkop: ["#8e8e93", "shovel"], temelj: ["#a2845e", "layers"],
+  "stene-p": ["#ff9500", "wall"], plosca: ["#ff6b00", "square"], "stene-n": ["#ff3b30", "building"], streha: ["#ff2d55", "roof"],
+  okna: ["#af52de", "window"], instalacije: ["#5e5ce6", "bolt"], ometi: ["#64d2ff", "brush"], fasada: ["#0a84ff", "home"],
+  zakljucna: ["#30d158", "check"], pid: ["#bf5af2", "folder"], ud: ["#c9a227", "badge"]
+};
+function faceFor(id) {
+  if (PHASE_FACE[id]) return PHASE_FACE[id];
+  const hues = ["#007aff", "#34c759", "#ff9500", "#ff2d55", "#af52de", "#5ac8fa"];
+  let n = 0;
+  for (const ch of String(id || "")) n += ch.charCodeAt(0);
+  return [hues[n % hues.length], "layers"];
+}
+function phaseMark(phase) {
+  const [color, glyph] = faceFor(phase?.id);
+  return { color, html: `<span class="picon" style="--c:${color}">${icon(glyph)}</span>` };
 }
 
 function openDb() {
   return new Promise((resolve, reject) => {
-    const request = indexedDB.open("gradnja", 1);
+    const request = indexedDB.open("gradnja", 2);
     request.onupgradeneeded = () => {
       const database = request.result;
-      for (const name of ["meta", "phases", "invoices", "offers", "documents", "contacts", "diary", "files"]) {
+      for (const name of ["meta", "phases", "invoices", "offers", "documents", "contacts", "diary", "files", "tombstones"]) {
         if (!database.objectStoreNames.contains(name)) database.createObjectStore(name, { keyPath: "id" });
       }
     };
@@ -331,21 +370,30 @@ function remember(store, record) {
   if (index >= 0) list[index] = record;
   else list.push(record);
 }
-function save(store, record) {
+function save(store, record, opts = {}) {
   return enqueue(async () => {
+    if (!opts.remote) {
+      record.updated_at = new Date().toISOString();
+      record.dirty = true;
+    }
     await put(store, record);
     remember(store, record);
+    if (!opts.remote) queueCloud();
   });
 }
-function remove(store, id) {
+function remove(store, id, opts = {}) {
   return enqueue(async () => {
+    if (!opts.remote) {
+      await put("tombstones", { id: store + ":" + id, store, rowId: id, updated_at: new Date().toISOString() });
+    }
     await tx(store, "readwrite", objectStore => objectStore.delete(id));
     if (Array.isArray(data[store])) data[store] = data[store].filter(item => item.id !== id);
+    if (!opts.remote) queueCloud();
   });
 }
 async function wipe() {
   await chain;
-  for (const store of ["meta", "phases", "invoices", "offers", "documents", "contacts", "diary", "files"]) await clearStore(store);
+  for (const store of ["meta", "phases", "invoices", "offers", "documents", "contacts", "diary", "files", "tombstones"]) await clearStore(store);
   revokeAll();
   data.project = null;
   data.phases = [];
@@ -500,10 +548,11 @@ function invoiceCard(inv) {
   const contact = byId(data.contacts, inv.contactId);
   const phase = byId(data.phases, inv.phaseId);
   const due = inv.due && !inv.paid ? " · rok " + slDate(inv.due) : "";
-  return `<article class="card" data-go="invoice" data-id="${inv.id}">
+  const mark = phaseMark(phase || { id: inv.phaseId });
+  return `<article class="card invcard" data-go="invoice" data-id="${inv.id}" style="--accent:${mark.color}">
     <div class="inv-head">${badge(inv.fileIds)}<div><span class="name">${esc(inv.title || "Račun")}</span><p class="muted small">${esc(contact?.name || "Brez izvajalca")} · ${esc(slDate(inv.date) || "brez datuma")}</p></div></div>
     <div class="inv-sum"><b class="money">${euro(inv.gross)}</b><span class="tag ${inv.paid ? "ok" : "bad"}">${inv.paid ? "Plačano" : "Neplačano"}</span></div>
-    <p class="muted small">${esc(phase?.name || "Brez faze")}${esc(due)}</p>
+    <p class="muted small"><i class="dot" style="--c:${mark.color}"></i> ${esc(phase?.name || "Brez faze")}${esc(due)}</p>
     <label class="field">Premakni v fazo<select data-move="${inv.id}">${phaseOptions(inv.phaseId)}</select></label>
   </article>`;
 }
@@ -530,30 +579,29 @@ function dashboardHtml() {
   const deadlines = upcomingItems();
   const unpaid = data.invoices.filter(inv => !inv.paid).slice(0, 3);
   const entry = data.diary[0];
+  const currentMark = current ? phaseMark(current) : null;
+  const cloudNote = isConfigured() ? "" : `<section class="notice span"><b>Oblak še ni nastavljen.</b><p class="muted">Podatki ostanejo v tem telefonu. Ko bo povezava pripravljena, se ob prijavi sami prenesejo v oblak.</p></section>`;
   return `<div class="dash">
     <p class="muted small span">${esc(todayLabel())}</p>
-    <section class="card hero span">
-      <div class="hero-top"><div>
-        <p class="kicker">${current ? "Zdaj" : "Projekt"}</p>
-        <h2>${esc(project.name)}</h2>
-      </div>${ring(ratio)}</div>
-      <p class="muted">${esc(project.parcel)}</p>
-      <p class="muted">${esc(project.size)}</p>
-      <p class="now">${current ? esc(current.name) + " · " + doneChecks + " od " + checks.length + " opravil" : "Ni faze v teku"}</p>
-      <div class="slim"><span>Končane faze: ${donePhases} od ${data.phases.length}</span><div class="bar"><i style="width:${pct(donePhases, data.phases.length).toFixed(1)}%"></i></div></div>
-    </section>
-    <section class="card span"><div class="stats">
-      <div class="wide"><span class="statlabel">Proračun</span><b class="figure">${euro(budget)}</b>
-        <div class="bar ${billed > budget && budget > 0 ? "over" : ""}" style="margin-top:10px"><i style="width:${pct(billed, budget).toFixed(1)}%"></i></div>
-        <p class="small muted" style="margin-top:8px">${billed > 0 ? "Plačano " + euro(paid) + " · odprto " + euro(open) : "Ko dodaš račun, se tukaj vidi, koliko je že zaračunanega."}</p>
+    <section class="bank span">
+      ${ring(ratio)}
+      <h2>${esc(project.name)}</h2>
+      <p class="bank-label">Računi</p>
+      <b class="bank-num">${euro(billed)}</b>
+      <p class="bank-sub">od ${euro(budget)} proračuna</p>
+      <div class="bar ${billed > budget && budget > 0 ? "over" : ""}"><i style="width:${pct(billed, budget).toFixed(1)}%"></i></div>
+      <div class="bank-row">
+        <div><span>Plačano</span><b>${euro(paid)}</b></div>
+        <div><span>Odprto</span><b>${euro(open)}</b></div>
+        <div><span>Faze</span><b>${donePhases}/${data.phases.length}</b></div>
       </div>
-      <div><span class="statlabel">Računi</span><b class="money">${euro(billed)}</b></div>
-      <div><span class="statlabel">Odprto</span><b class="money">${euro(open)}</b></div>
-    </div></section>
+    </section>
+    ${cloudNote}
+    ${current ? `<button type="button" class="phasecard span" data-go="phase" data-id="${current.id}" style="--accent:${currentMark.color}">${currentMark.html}<span class="body"><span class="name">${esc(current.name)}</span><span class="muted small">${doneChecks} od ${checks.length} opravil · ${esc(project.place || "")}</span></span></button>` : ""}
     <div class="actions3 span">
       <button type="button" class="primary" data-go="invoice" data-phase="current">${icon("camera")}<span>Račun</span></button>
       <button type="button" data-go="diaryForm">${icon("book")}<span>Dnevnik</span></button>
-      <a href="../"><span class="logo" style="width:28px;height:28px;border-radius:10px;font-size:16px;box-shadow:none">P</span><span>Ponudbe</span></a>
+      <a href="../"><span class="logo" style="width:28px;height:28px;border-radius:10px"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M4 11.5 12 4l8 7.5"/><path d="M6 10.5V20h12v-9.5"/></svg></span><span>Ponudbe</span></a>
     </div>
     <section class="card"><h2>Naslednja opravila</h2>${tasks.length ? `<div class="stack">${tasks.map(({ phase, item }) => `<label class="check"><input type="checkbox" data-check="${phase.id}" data-id="${item.id}" aria-label="${esc(item.text)}"><span><b>${esc(item.text)}</b><br><span class="muted small">${esc(phase.name)}</span></span></label>`).join("")}</div>` : `<p class="muted">V odprtih fazah ni odprtih opravil.</p>`}</section>
     <section class="card"><h2>Prihajajoči roki</h2><div class="stack">${deadlines.length ? deadlines.map(item => `<button type="button" class="hit" data-go="${item.go}" data-id="${item.id}"><span class="tag ${dueClass(item.date)}">${esc(relative(item.date))}</span><b>${esc(item.title)}</b><span class="muted small">${esc(item.sub)} · ${esc(slDate(item.date))}</span></button>`).join("") : `<p class="muted">Ni bližnjih rokov.</p>`}</div></section>
@@ -566,16 +614,20 @@ function phasesHtml() {
   for (const [gid, label] of GROUPS) {
     const items = data.phases.filter(phase => phase.group === gid);
     if (!items.length) continue;
-    html += `<h2 class="grouptitle">${esc(label)}</h2><div class="tl">`;
+    html += `<h2 class="grouptitle">${esc(label)}</h2><div class="stack">`;
     for (const phase of items) {
       const checks = phase.checklist || [];
       const done = checks.filter(item => item.done).length;
       const inv = data.invoices.filter(item => item.phaseId === phase.id);
       const dates = rangeText(phase.plannedStart, phase.plannedEnd);
-      html += `<article class="card phase ${statusClass(phase.status)}" data-go="phase" data-id="${phase.id}" tabindex="0">
-        <div class="row-between"><span class="name">${esc(phase.name)}</span><span class="tag ${statusClass(phase.status)}">${esc(statusLabel(phase.status))}</span></div>
-        ${dates ? `<p class="muted small">${esc(dates)}</p>` : ""}
-        <p class="meta"><span>${done} od ${checks.length} opravil</span><span>Proračun ${euro(phase.budget || 0)}</span><span>Računi ${euro(moneySum(inv))}</span></p>
+      const mark = phaseMark(phase);
+      html += `<article class="card phasecard" data-go="phase" data-id="${phase.id}" tabindex="0" style="--accent:${mark.color}">
+        ${mark.html}
+        <div class="body">
+          <div class="row-between"><span class="name">${esc(phase.name)}</span><span class="tag ${statusClass(phase.status)}">${esc(statusLabel(phase.status))}</span></div>
+          ${dates ? `<p class="muted small">${esc(dates)}</p>` : ""}
+          <p class="meta"><span>${done} od ${checks.length} opravil</span><span>${euro(phase.budget || 0)}</span><span>Računi ${euro(moneySum(inv))}</span></p>
+        </div>
       </article>`;
     }
     html += `</div>`;
@@ -648,9 +700,11 @@ function invoicesHtml() {
       ${field("Faza", `<select data-filter="phase">${phaseOptions(ui.phaseFilter, "Vse faze")}</select>`)}
       ${field("Izvajalec", `<select data-filter="contact">${contactOptions(ui.contactFilter, "Vsi izvajalci")}</select>`)}
     </div>
-    <section class="card stats">
-      <div><span class="statlabel">V tem izboru</span><b class="money">${euro(moneySum(list))}</b></div>
-      <div><span class="statlabel">Odprto</span><b class="money">${euro(moneySum(list, inv => !inv.paid))}</b></div>
+    <section class="card sumcard">
+      <div class="grid2">
+        <div><span class="muted small">V tem izboru</span><b class="figure">${euro(moneySum(list))}</b></div>
+        <div><span class="muted small">Odprto</span><b class="figure">${euro(moneySum(list, inv => !inv.paid))}</b></div>
+      </div>
     </section>
     ${list.length ? `<div class="cards stack">${list.map(invoiceCard).join("")}</div>` : emptyHtml("Še ni računov", "Fotografiraj račun ali potrdilo. Shrani se k fazi, skupaj z datoteko.")}
   </div>`;
@@ -893,18 +947,42 @@ function projectHtml() {
   const keys = [["name", "Ime"], ["place", "Kraj"], ["parcel", "Parcela"], ["size", "Velikost"], ["program", "Program"], ["structure", "Konstrukcija"], ["designer", "Projektant"], ["designerNote", "Opomba o projektantu"], ["owner", "Investitor"], ["budgetNote", "Opomba o proračunu"]];
   return `<form data-form="project" data-capture="1" class="stack"><p class="lede">Vzorčni opis prizidka. Vse lahko popraviš.</p>${keys.map(([key, label]) => field(label, key.endsWith("Note") || key === "program" || key === "structure" ? `<textarea name="${key}">${esc(form[key] || "")}</textarea>` : `<input name="${key}" value="${esc(form[key] || "")}">`)).join("")}${saveBar("Shrani projekt")}</form>`;
 }
+function accountHtml() {
+  if (!isConfigured()) {
+    return `<div class="notice"><b>Oblak še ni nastavljen.</b><p>Podatki ostanejo v tem telefonu. Ko bo povezava pripravljena, se ob prvi prijavi sami naložijo v oblak. JSON kopija še vedno dela kot rezerva.</p></div>`;
+  }
+  const person = currentUser();
+  if (!person) {
+    return `<div class="stack">
+      <p class="lede">Prijava poveže ta telefon z oblakom. Vidiš samo svoje vrstice.</p>
+      <button type="button" class="btn primary block" data-act="google">Prijava z Google</button>
+      <form data-form="magic" class="card stack">
+        ${field("E-pošta", `<input name="email" type="email" inputmode="email" autocomplete="email" placeholder="ime@email.si">`)}
+        <button class="btn block" type="submit">Pošlji povezavo</button>
+      </form>
+      ${ui.mailNote ? `<p class="notice">${esc(ui.mailNote)}</p>` : ""}
+    </div>`;
+  }
+  return `<section class="card stack">
+    <p class="muted">Prijavljen</p>
+    <p class="name">${esc(person.email || "Google račun")}</p>
+    <p class="sync" data-kind="${esc(ui.syncKind || "")}">${esc(ui.syncText || "")}</p>
+    <button type="button" class="btn warn" data-act="signout">Odjava</button>
+  </section>`;
+}
 function moreHtml() {
   const tiles = [
+    ["account", "cloud", "Oblak", isConfigured() ? "Prijava in sinhronizacija" : "Še ni povezan"],
     ["costs", "chart", "Stroški", "Proračun, ponudbe in graf"],
     ["documents", "file", "Dokumenti", "Dovoljenja, pogodbe, načrti"],
     ["contacts", "phone", "Izvajalci", "Klic, e-pošta, faze"],
     ["search", "search", "Iskanje", "Po vsem projektu"],
     ["project", "home", "Projekt", "Parcela, mere, opis"],
-    ["backup", "file", "Kopija", "Izvoz in uvoz z datotekami"]
+    ["backup", "file", "Kopija", "JSON izvoz in uvoz"]
   ];
   return `<div class="tiles">${tiles.map(([view, glyph, title, text]) => `<button type="button" class="tile" data-go="${view}"><span class="tile-icon">${icon(glyph)}</span><span class="tile-copy"><b>${title}</b><small>${text}</small></span>${icon("arrow")}</button>`).join("")}
-    <a class="tile" href="../"><span class="tile-icon">P</span><span class="tile-copy"><b>Primerjalnik ponudb</b><small>PDF-ji in fotografije ponudb</small></span>${icon("arrow")}</a>
-    <p class="muted small">Različica 1. Podatki ostanejo v tem telefonu. Ni računa in ni strežnika.</p></div>`;
+    <a class="tile" href="../"><span class="tile-icon">${icon("home")}</span><span class="tile-copy"><b>Primerjalnik ponudb</b><small>PDF-ji in fotografije ponudb</small></span>${icon("arrow")}</a>
+    <p class="muted small">Različica 2. Telefon hrani kopijo. V oblak gre šele, ko si prijavljen.</p></div>`;
 }
 function backupHtml() {
   return `<div class="stack">
@@ -932,6 +1010,7 @@ function viewHtml() {
     case "search": return searchHtml();
     case "project": return projectHtml();
     case "more": return moreHtml();
+    case "account": return accountHtml();
     case "backup": return backupHtml();
     default: return dashboardHtml();
   }
@@ -1009,8 +1088,12 @@ function paintChrome() {
   if (ui.view === "document" && !ui.id) title = "Nov dokument";
   if (ui.view === "offer" && !ui.id) title = "Nova ponudba";
   document.getElementById("title").textContent = title;
-  document.getElementById("kicker").textContent = data.project?.place || "Gradnja";
   document.title = title + " · Gradnja";
+  const sync = document.getElementById("syncStatus");
+  if (sync) {
+    sync.textContent = ui.syncText || (isConfigured() ? "Ni prijavljen" : "Samo v telefonu");
+    sync.dataset.kind = ui.syncKind || (isConfigured() ? "signedout" : "local");
+  }
   const root = ROOTS.includes(ui.view);
   document.getElementById("back").hidden = root;
   document.getElementById("searchBtn").hidden = ui.view === "search";
@@ -1329,8 +1412,11 @@ async function saveProject() {
     if (!(ui.form.name || "").trim()) { alert("Vpiši ime projekta."); return; }
     const next = { id: "project" };
     for (const key of ["name", "place", "parcel", "size", "program", "structure", "designer", "designerNote", "owner", "budgetNote"]) next[key] = ui.form[key] || "";
+    next.updated_at = new Date().toISOString();
+    next.dirty = true;
     data.project = next;
     await put("meta", next);
+    queueCloud();
     ui.form.touched = false;
     await go("more", null, { replace: true, saved: true });
   } finally { saving = false; }
@@ -1450,8 +1536,10 @@ async function importBackup(file) {
     alert("Datoteka v kopiji je poškodovana. Uvoz je preklican, sedanji podatki ostanejo.");
     return;
   }
+  const oldTombs = tombstoneSnapshot();
   await wipe();
-  const project = Object.assign({}, payload.project, { id: "project" });
+  for (const tomb of oldTombs) await put("tombstones", tomb);
+  const project = Object.assign({}, payload.project, { id: "project", dirty: true, updated_at: new Date().toISOString() });
   await put("meta", project);
   await put("meta", { id: "seeded", value: true });
   data.project = project;
@@ -1469,10 +1557,41 @@ async function importBackup(file) {
   history.pushState({ view: "dashboard", id: null }, "");
   paint({ fresh: true });
 }
+async function touchAll() {
+  const now = new Date().toISOString();
+  if (data.project) {
+    data.project.updated_at = now;
+    data.project.dirty = true;
+    await put("meta", data.project);
+  }
+  for (const store of ["phases", "invoices", "offers", "documents", "contacts", "diary", "files"]) {
+    for (const row of data[store] || []) {
+      row.updated_at = now;
+      row.dirty = true;
+      await put(store, row);
+    }
+  }
+  queueCloud();
+}
+async function drop(store, id) {
+  await tx(store, "readwrite", objectStore => objectStore.delete(id));
+}
+function tombstoneSnapshot() {
+  const now = new Date().toISOString();
+  const rows = [];
+  for (const store of ["phases", "invoices", "offers", "documents", "contacts", "diary", "files"]) {
+    for (const row of data[store] || []) rows.push({ id: store + ":" + row.id, store, rowId: row.id, updated_at: now });
+  }
+  if (data.project) rows.push({ id: "projects:" + (data.project.id || "project"), store: "projects", rowId: data.project.id || "project", updated_at: now });
+  return rows;
+}
 async function resetSample() {
   if (!confirm("Ponastavim vzorčni projekt? Vse na tej napravi se zamenja z vzorcem.")) return;
+  const oldTombs = tombstoneSnapshot();
   await wipe();
+  for (const tomb of oldTombs) await put("tombstones", tomb);
   await seed();
+  await touchAll();
   ui.form = null;
   ui.pending = [];
   ui.view = "dashboard";
@@ -1520,6 +1639,8 @@ function onAct(button) {
   }
   if (act === "drop-phase-file") { dropPhaseFile(button.dataset.id); return; }
   if (act === "del-check") { deleteCheck(button); return; }
+  if (act === "google") { signInGoogle().then(result => { if (result?.error) alert(result.error); }); return; }
+  if (act === "signout") { signOutCloud().then(() => paint({ fresh: true })); return; }
   if (act === "export") { exportBackup().catch(error => alert(error.message || "Izvoz ni uspel.")); return; }
   if (act === "reset") { resetSample(); return; }
   if (act === "del-invoice") { removeCurrent("invoices", "invoices"); return; }
@@ -1632,6 +1753,7 @@ function onSubmit(e) {
     if (kind === "project") return saveProject();
     if (kind === "check") return addCheck(form);
     if (kind === "phase") return addPhase(form);
+    if (kind === "magic") return sendMagic(form);
   };
   Promise.resolve(run()).catch(error => alert(error.message || "Shranjevanje ni uspelo."));
 }
@@ -1652,9 +1774,35 @@ function onKey(e) {
   }
 }
 
+async function sendMagic(form) {
+  const email = (form.querySelector("[name=email]")?.value || "").trim();
+  if (!email.includes("@")) { alert("Vpiši e-pošto."); return; }
+  const result = await signInEmail(email);
+  if (result?.error) alert(result.error);
+  else {
+    ui.mailNote = "Povezava je poslana. Odpri jo v tem telefonu.";
+    paint({ fresh: true });
+  }
+}
 async function boot() {
   db = await openDb();
   await load();
+  configureCloud({
+    data: () => data,
+    put, save, remove, drop,
+    tombs: () => all("tombstones"),
+    refresh() {
+      sortData();
+      if (ui.form?.touched) return;
+      paint({ fresh: true, keepScroll: true });
+    },
+    status(text, kind) {
+      ui.syncText = text;
+      ui.syncKind = kind;
+      const el = document.getElementById("syncStatus");
+      if (el) { el.textContent = text; el.dataset.kind = kind; }
+    }
+  });
   document.getElementById("back").addEventListener("click", () => back());
   document.getElementById("searchBtn").addEventListener("click", () => go("search"));
   document.body.addEventListener("click", onClick);
@@ -1665,6 +1813,7 @@ async function boot() {
   window.addEventListener("popstate", event => { onPop(event).catch(error => console.error(error)); });
   history.replaceState({ view: "dashboard", id: null }, "");
   paint({ fresh: true });
+  startCloud().catch(error => console.error(error));
   if ("serviceWorker" in navigator) navigator.serviceWorker.register("./sw.js").catch(() => {});
 }
 boot().catch(error => {

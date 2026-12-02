@@ -1,5 +1,5 @@
-const CACHE = "gradnja-site-v1";
-const SHELL = ["./index.html", "./styles.css", "./app.js", "./manifest.json", "./icon-192.png", "./icon-512.png", "./apple-touch-icon.png"];
+const CACHE = "gradnja-site-v2";
+const SHELL = ["./index.html", "./styles.css", "./app.js", "./cloud.js", "./config.js", "./vendor/supabase.js", "./fonts/InterVariable.woff2", "./manifest.json", "./icon-192.png", "./icon-512.png", "./apple-touch-icon.png"];
 
 self.addEventListener("install", event => {
   event.waitUntil(caches.open(CACHE).then(cache => cache.addAll(SHELL)).then(() => self.skipWaiting()));
