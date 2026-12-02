@@ -302,7 +302,7 @@ function paintHome() {
       <button type="button" id="sample">Izmišljen primer</button>
     </div>
     <div class="row chips">${chips}</div>
-    <p class="note">Ponudbe in izvirne datoteke ostanejo v tem brskalniku. Izvoz shrani kopijo za drug telefon.</p>
+    <p class="note">Ponudbe in izvirne datoteke ostanejo v tem brskalniku. Izvoz shrani kopijo za drug telefon. <a href="gradnja/">Vodenje gradnje</a> hrani faze, račune in dnevnik.</p>
     ${cards || `<article class="card"><h2>Še ni ponudb</h2><p class="muted">Zgoraj izberi PDF ali fotografijo. Pred shranjevanjem preveri vsako polje ob predogledu.</p></article>`}`;
   document.getElementById("files").onchange = async (event) => {
     const files = [...event.target.files];

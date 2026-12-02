@@ -57,7 +57,13 @@
   button.primary { background:var(--wine); color:#fff; border-color:var(--wine); box-shadow:0 8px 18px rgba(110,45,54,.18); }
   button.primary:disabled, button:disabled { background:#efe8e0; color:#9a8f84; border-color:#efe8e0; box-shadow:none; opacity:1; }
   button.warn { color:var(--bad); background:#fff; }
-  button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible { outline:3px solid #9a3412; outline-offset:2px; }
+  button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible, a:focus-visible { outline:3px solid #9a3412; outline-offset:2px; }
+  a.headlink {
+    display:inline-flex; align-items:center; justify-content:center; text-decoration:none; font-weight:650;
+    border-radius:999px; border:1px solid var(--line); background:var(--card); color:var(--ink);
+    min-height:48px; padding:10px 16px; flex:0 0 auto;
+  }
+  .note a { color:var(--wine); font-weight:650; }
   .drop {
     position:relative; display:flex; flex-direction:column; justify-content:center; gap:6px;
     min-height:168px; margin:8px 0 16px; padding:26px 22px 26px 84px; border-radius:24px;
@@ -150,6 +156,7 @@
       <p>Gradnja in projektna dokumentacija</p>
     </div>
   </div>
+  <a class="headlink" href="gradnja/">Gradnja</a>
   <button id="print" class="noprint" type="button" hidden>Natisni / PDF</button>
 </header>
 <main id="app"></main>

@@ -1,0 +1,15 @@
+{
+  "name": "Gradnja prizidka",
+  "short_name": "Gradnja",
+  "description": "Faze, računi, dokumenti in dnevnik prizidka. Podatki ostanejo v telefonu.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f7f3ec",
+  "theme_color": "#f7f3ec",
+  "lang": "sl",
+  "icons": [
+    {"src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+    {"src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"}
+  ]
+}

@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="sl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f7f3ec">
+<meta name="color-scheme" content="light">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Gradnja">
+<meta name="gradnja-version" content="1">
+<title>Gradnja prizidka</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header>
+  <button type="button" class="iconbtn" id="back" hidden aria-label="Nazaj">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5 7 12l8 7"/></svg>
+  </button>
+  <div class="brand">
+    <span class="logo" aria-hidden="true">G</span>
+    <div style="min-width:0">
+      <p class="kicker" id="kicker">Mezgovci</p>
+      <h1 id="title">Pregled</h1>
+    </div>
+  </div>
+  <button type="button" class="iconbtn" id="searchBtn" aria-label="Iskanje">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="m16 16 4 4"/></svg>
+  </button>
+</header>
+<main id="app"><p class="muted">Odpiram projekt…</p></main>
+<nav aria-label="Glavni meni">
+  <div class="navbrand">Gradnja</div>
+  <button type="button" data-nav="dashboard">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11.5 12 4l8 7.5"/><path d="M6 10.5V20h12v-9.5"/></svg>
+    Pregled
+  </button>
+  <button type="button" data-nav="phases">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 4v16M8 8h8M8 12h11M8 16h6"/></svg>
+    Faze
+  </button>
+  <button type="button" data-nav="invoices">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3h10v18l-2.5-1.5L12 21l-2.5-1.5L7 21V3z"/><path d="M10 8h4M10 12h4"/></svg>
+    Računi
+  </button>
+  <button type="button" data-nav="diary">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3h11v18H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z"/><path d="M11 8h5M11 12h5"/></svg>
+    Dnevnik
+  </button>
+  <button type="button" data-nav="more">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M6 7h.01M12 7h.01M18 7h.01M6 12h.01M12 12h.01M18 12h.01M6 17h.01M12 17h.01M18 17h.01" stroke-width="2.8"/></svg>
+    Več
+  </button>
+</nav>
+<script type="module" src="app.js"></script>
+</body>
+</html>
