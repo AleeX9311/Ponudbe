@@ -7,7 +7,7 @@ const FINISHES = [["beton", "Beton"], ["keramika", "Keramika"], ["parket", "Park
 const DOORS = [["80", "Vrata 80", 80, 210], ["90", "Vrata 90", 90, 210], ["100", "Vrata 100", 100, 210], ["240", "Drsna 240", 240, 210], ["480", "Garažna 480", 480, 230], ["500", "Garažna 500", 500, 230]];
 const WINDOWS = [["60", "60 × 60", 60, 60, 120], ["100", "100 × 120", 100, 120, 90], ["120", "120 × 140", 120, 140, 90], ["160", "160 × 140", 160, 140, 90], ["200", "200 × 150", 200, 150, 80], ["240", "Drsna 240", 240, 210, 0]];
 const FURN = [["kavc", "Kavč", 220, 90], ["fotelj", "Fotelj", 80, 80], ["postelja", "Zakonska postelja", 180, 200], ["enojna", "Enojna postelja", 90, 200], ["miza", "Miza", 160, 90], ["stol", "Stol", 45, 45], ["pisarna", "Pisalna miza", 120, 60], ["avto", "Avto", 180, 440], ["kuhinja", "Kuhinjski niz", 240, 60], ["otok", "Otok", 140, 80], ["korito", "Korito", 60, 45], ["omara", "Omara", 120, 60], ["polica", "Polica", 120, 40], ["wc", "WC", 40, 70], ["tus", "Tuš", 90, 160], ["kad", "Kada", 70, 170], ["umivalnik", "Umivalnik", 120, 45], ["pralni", "Pralni stroj", 60, 60], ["susilni", "Sušilni stroj", 60, 60], ["televizija", "TV", 140, 40], ["preproga", "Preproga", 200, 140], ["lezalnik", "Ležalnik", 70, 180], ["korito_r", "Korito", 50, 50], ["plosca", "Kuhalna plošča", 60, 50]];
-export const PLAN_SKETCH = "priblizen-1";
+export const PLAN_SKETCH = "priblizen-2";
 const TOOLS = {
   risba: [["select", "Izberi"], ["wall", "Stena"], ["room", "Prostor"], ["door", "Vrata"], ["window", "Okno"], ["stair", "Stopnice"], ["dim", "Mera"], ["erase", "Briši"]],
   oprema: [["furn", "Pohištvo"], ["socket", "Vtičnica"], ["switch", "Stikalo"], ["light", "Luč"], ["drain", "Odtok"], ["pin", "Zaznamek"], ["text", "Besedilo"]],
@@ -64,19 +64,17 @@ export function createDefaultPlan() {
     wall("n-hs", "n", 0, 1270, 820, 1270, 30, old, "J"),
     wall("n-he", "n", 820, 0, 820, 800, 35, old),
     wall("n-hee", "n", 820, 800, 820, 1270, 30, old, "V"),
-    wall("n-bed", "n", 0, 415, 575, 415, 15, old),
-    wall("n-w290", "n", 530, 430, 820, 430, 15, old),
-    wall("n-gar", "n", 360, 0, 360, 210, 12, old),
-    wall("n-sh285", "n", 575, 0, 575, 285, 15, old),
-    wall("n-kop", "n", 520, 0, 520, 450, 15, old),
-    wall("n-kopb", "n", 520, 450, 820, 450, 15, old),
-    wall("n-kop70", "n", 600, 180, 670, 180, 12, old),
-    wall("n-pra", "n", 300, 470, 560, 470, 12, old),
-    wall("n-pra2", "n", 560, 470, 560, 680, 12, old),
-    wall("n-hod", "n", 0, 700, 350, 700, 15, old),
-    wall("n-kids", "n", 0, 850, 820, 850, 15, old),
-    wall("n-k1", "n", 386, 850, 386, 1270, 12, old),
-    wall("n-k2", "n", 456, 850, 456, 1270, 12, old),
+    wall("n-xbed", "n", 355, 0, 355, 430, 12, old),
+    wall("n-ygard", "n", 355, 213, 530, 213, 12, old),
+    wall("n-xgard", "n", 530, 0, 530, 415, 12, old),
+    wall("n-ybed", "n", 0, 430, 535, 430, 12, old),
+    wall("n-xbath", "n", 535, 0, 535, 388, 12, old),
+    wall("n-ybath", "n", 535, 388, 810, 388, 12, old),
+    wall("n-kop70", "n", 620, 150, 690, 150, 10, old),
+    wall("n-hod", "n", 0, 660, 350, 660, 12, old),
+    wall("n-kids", "n", 0, 845, 820, 845, 12, old),
+    wall("n-k1", "n", 384, 845, 384, 1255, 12, old),
+    wall("n-k2", "n", 454, 845, 454, 1255, 12, old),
     wall("n-en", "n", 820, 0, 1820, 0, 30, brick, "S"),
     wall("n-ee", "n", 1820, 0, 1820, 800, 30, brick, "V"),
     wall("n-es", "n", 820, 800, 1820, 800, 30, brick, "J"),
@@ -100,8 +98,8 @@ export function createDefaultPlan() {
     hole("p-gar", "p-egar", "vrata", 840, 230, 0, 0, { dash: true }),
     hole("n-bedw", "n-hn", "okno", 140, 120, 90, 80),
     hole("n-bw", "n-hs", "vrata", 90, 210, 0, 300),
-    hole("n-dbed", "n-bed", "vrata", 80, 210, 0, 200),
-    hole("n-dkop", "n-kop", "vrata", 80, 210, 0, 250),
+    hole("n-dbed", "n-ybed", "vrata", 80, 210, 0, 140),
+    hole("n-dkop", "n-xbath", "vrata", 80, 210, 0, 220),
     hole("n-dk1", "n-kids", "vrata", 80, 210, 0, 140),
     hole("n-dk2", "n-kids", "vrata", 80, 210, 0, 560),
     hole("n-en1", "n-en", "okno", 140, 140, 90, 160),
@@ -162,17 +160,17 @@ export function createDefaultPlan() {
       room("r-jed", "n", "Jedilnica", "jedilnica", "parket", 850, 440, 420, 262, "novo"),
       room("r-dne", "n", "Dnevna soba", "dnevna", "parket", 1285, 40, 510, 745, "novo"),
       room("r-bal", "n", "Balkon", "terasa", "keramika", 1220, 830, 600, 200, "novo"),
-      room("r-spa", "n", "Spalnica", "spalnica", "parket", 20, 15, 350, 400, "obstojece"),
-      room("r-grd", "n", "Garderoba", "garderoba", "parket", 375, 20, 190, 195, "obstojece"),
-      room("r-sh3", "n", "Shramba", "shramba", "parket", 370, 210, 140, 185, "obstojece"),
-      room("r-kop", "n", "Kopalnica", "kopalnica", "keramika", 540, 25, 265, 405, "obstojece"),
-      room("r-pra", "n", "Pralnica", "pralnica", "keramika", 300, 490, 250, 190, "obstojece"),
-      room("r-sh5", "n", "Shramba", "shramba", "parket", 30, 470, 250, 200, "obstojece"),
-      room("r-hod", "n", "Hodnik", "hodnik", "parket", 30, 700, 760, 140, "obstojece"),
-      room("r-o1", "n", "Otroška soba 1", "otroska", "parket", 20, 860, 366, 400, "obstojece"),
-      room("r-ost", "n", "Shramba", "shramba", "parket", 390, 860, 66, 400, "obstojece"),
-      room("r-o2", "n", "Otroška soba 2", "otroska", "parket", 460, 860, 350, 414, "obstojece"),
-      room("r-balh", "n", "Balkon", "terasa", "keramika", 105, 1300, 610, 100, "obstojece")
+      room("r-spa", "n", "Spalnica", "spalnica", "parket", 15, 16, 340, 412, "obstojece"),
+      room("r-grd", "n", "Garderoba", "garderoba", "parket", 362, 18, 165, 195, "obstojece"),
+      room("r-sh3", "n", "Shramba", "shramba", "parket", 362, 220, 165, 182, "obstojece"),
+      room("r-kop", "n", "Kopalnica", "kopalnica", "keramika", 542, 18, 268, 370, "obstojece"),
+      room("r-sh5", "n", "Shramba", "shramba", "parket", 18, 448, 320, 156, "obstojece"),
+      room("r-pra", "n", "Pralnica", "pralnica", "keramika", 350, 448, 250, 200, "obstojece"),
+      room("r-hod", "n", "Hodnik", "hodnik", "parket", 18, 668, 784, 165, "obstojece"),
+      room("r-o1", "n", "Otroška soba 1", "otroska", "parket", 16, 852, 366, 410, "obstojece"),
+      room("r-ost", "n", "Shramba", "shramba", "parket", 388, 855, 62, 400, "obstojece"),
+      room("r-o2", "n", "Otroška soba 2", "otroska", "parket", 458, 852, 354, 410, "obstojece"),
+      room("r-balh", "n", "Balkon", "terasa", "keramika", 105, 1290, 610, 100, "obstojece")
     ],
     furniture: [
       furn("f-c1", "p", "avto", 900, 160, 180, 440),
@@ -196,19 +194,19 @@ export function createDefaultPlan() {
       furn("f-lz2", "n", "lezalnik", 1680, 880, 70, 160),
       furn("f-pl1", "n", "korito_r", 1240, 860, 40, 40),
       furn("f-pl2", "n", "korito_r", 1740, 960, 40, 40),
-      furn("f-bed", "n", "postelja", 50, 80, 180, 200),
-      furn("f-shw", "n", "tus", 545, 40, 90, 160),
-      furn("f-tub", "n", "kad", 660, 40, 70, 160),
-      furn("f-bas", "n", "umivalnik", 560, 280, 140, 45),
-      furn("f-wc", "n", "wc", 740, 300, 40, 70),
-      furn("f-wm", "n", "pralni", 320, 500, 60, 60),
-      furn("f-dr", "n", "susilni", 390, 500, 60, 60),
-      furn("f-b1", "n", "enojna", 40, 900, 90, 200),
-      furn("f-d1", "n", "pisarna", 160, 1100, 110, 55),
-      furn("f-r1", "n", "preproga", 150, 940, 140, 100),
-      furn("f-b2", "n", "enojna", 500, 900, 90, 200),
-      furn("f-d2", "n", "pisarna", 640, 1100, 110, 55),
-      furn("f-r2", "n", "preproga", 600, 940, 140, 100),
+      furn("f-bed", "n", "postelja", 50, 50, 200, 180),
+      furn("f-shw", "n", "tus", 552, 36, 90, 150),
+      furn("f-tub", "n", "kad", 660, 36, 140, 70),
+      furn("f-bas", "n", "umivalnik", 555, 250, 150, 48),
+      furn("f-wc", "n", "wc", 745, 250, 42, 68),
+      furn("f-wm", "n", "pralni", 365, 470, 60, 60),
+      furn("f-dr", "n", "susilni", 435, 470, 60, 60),
+      furn("f-b1", "n", "enojna", 40, 900, 90, 190),
+      furn("f-d1", "n", "pisarna", 150, 1120, 120, 55),
+      furn("f-r1", "n", "preproga", 150, 980, 150, 90),
+      furn("f-b2", "n", "enojna", 500, 900, 90, 190),
+      furn("f-d2", "n", "pisarna", 620, 1120, 120, 55),
+      furn("f-r2", "n", "preproga", 580, 980, 150, 90),
       furn("f-hp1", "n", "korito_r", 140, 1320, 40, 40),
       furn("f-hp2", "n", "korito_r", 560, 1320, 40, 40)
     ],
@@ -237,7 +235,7 @@ export function createDefaultPlan() {
       n: [[0, 0], [820, 0], [820, 1270], [0, 1270]]
     },
     parcel: { x: -350, y: -350, w: 2550, d: 2100 },
-    layers: { stene: true, odprtine: true, prostori: true, pohistvo: true, instalacije: true, mere: true, parcela: true, obstojece: true, stopnice: true },
+    layers: { stene: true, odprtine: true, prostori: true, pohistvo: true, instalacije: true, mere: true, parcela: true, obstojece: true, stopnice: true, odmiki: false },
     prices: { beton: 140, blok: 1.6, malta: 8, streha: 90, izolacija: 25 },
     versions: [],
     compareId: ""
@@ -387,19 +385,19 @@ export function mountPlan(host, api) {
   const wide = () => matchMedia("(min-width: 960px)").matches;
 
   host.innerHTML = `<div class="plan-app">
-    <div class="plan-top">
+    <div class="plan-bar">
       <div class="plan-floors" id="planFloors"></div>
       <button type="button" class="chip" data-pact="ghost">Senca</button>
+      <div class="plan-groups" id="planGroups"></div>
+      <div class="plan-tools" id="planTools"></div>
       <button type="button" class="iconbtn" data-pact="undo" aria-label="Razveljavi">↶</button>
       <button type="button" class="iconbtn" data-pact="redo" aria-label="Uveljavi">↷</button>
-      <p class="plan-sum" id="planSum"></p>
     </div>
-    <div class="plan-groups" id="planGroups"></div>
-    <div class="plan-tools" id="planTools"></div>
     <div class="plan-body">
       <div class="plan-stage">
         <canvas id="plan2d"></canvas>
         <div id="plan3d" hidden></div>
+        <p class="plan-sum" id="planSum"></p>
         <div class="plan-float" id="planFloat"></div>
       </div>
       <aside class="plan-side" id="planSide"></aside>
@@ -442,14 +440,22 @@ export function mountPlan(host, api) {
     view.ox = sx - x * view.k;
     view.oy = sy - y * view.k;
   }
+  function contentBounds() {
+    let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+    const grow = (x, y) => { minX = Math.min(minX, x); minY = Math.min(minY, y); maxX = Math.max(maxX, x); maxY = Math.max(maxY, y); };
+    for (const w of plan.walls) { grow(w.x1, w.y1); grow(w.x2, w.y2); }
+    for (const r of plan.rooms) { grow(r.x, r.y); grow(r.x + r.w, r.y + r.d); }
+    if (!Number.isFinite(minX)) return { minX: 0, minY: 0, maxX: 1000, maxY: 800 };
+    return { minX, minY, maxX, maxY };
+  }
   function fit() {
-    const b = outerBox(plan);
-    const pad = 340;
+    const b = contentBounds();
+    const pad = 120;
     const boxW = (b.maxX - b.minX) + pad * 2;
     const boxH = (b.maxY - b.minY) + pad * 2;
     const w = canvas.clientWidth || 360;
     const h = canvas.clientHeight || 360;
-    view.k = Math.min((w - 16) / boxW, (h - 16) / boxH);
+    view.k = Math.min((w - 8) / boxW, (h - 8) / boxH);
     view.ox = (w - boxW * view.k) / 2 - (b.minX - pad) * view.k;
     view.oy = (h - boxH * view.k) / 2 - (b.minY - pad) * view.k;
   }
@@ -543,10 +549,11 @@ export function mountPlan(host, api) {
       plan.pins.filter(p => p.floorId === plan.activeFloor).forEach(p => drawPin(p));
       plan.texts.filter(t => t.floorId === plan.activeFloor).forEach(t => drawText(t));
     }
+    if (layerOn("prostori")) drawLabels();
     if (layerOn("mere")) {
       plan.dims.filter(d => d.floorId === plan.activeFloor).forEach(d => dimLine(d.x1, d.y1, d.x2, d.y2, meters(dist(d.x1, d.y1, d.x2, d.y2))));
       drawChains();
-      drawSetbacks();
+      if (plan.layers.odmiki) drawSetbacks();
       drawDrains();
     }
     if (draft) {
@@ -560,16 +567,22 @@ export function mountPlan(host, api) {
     const dark = plan.theme === "dark";
     ctx.save();
     ctx.setTransform(canvas.width / (canvas.clientWidth || 1), 0, 0, canvas.width / (canvas.clientWidth || 1), 0, 0);
-    ctx.translate(46, 46);
-    ctx.rotate((plan.north || 0) * Math.PI / 180);
+    ctx.translate(34, 42);
     ctx.strokeStyle = dark ? "#f5f5f7" : "#1d1d1f";
-    ctx.fillStyle = ctx.strokeStyle;
-    ctx.lineWidth = 2;
-    ctx.beginPath(); ctx.moveTo(0, 16); ctx.lineTo(0, -16); ctx.stroke();
-    ctx.beginPath(); ctx.moveTo(0, -18); ctx.lineTo(6, -8); ctx.lineTo(-6, -8); ctx.closePath(); ctx.fill();
-    ctx.font = "700 13px Inter, sans-serif";
+    ctx.lineWidth = 1.4;
+    ctx.beginPath(); ctx.arc(0, 0, 16, 0, Math.PI * 2); ctx.stroke();
+    ctx.save();
+    ctx.rotate((plan.north || 0) * Math.PI / 180);
+    ctx.fillStyle = "#c45c4a";
+    ctx.beginPath(); ctx.moveTo(0, -13); ctx.lineTo(5, 1); ctx.lineTo(0, -1); ctx.lineTo(-5, 1); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = dark ? "#8e8e93" : "#b7b1a8";
+    ctx.beginPath(); ctx.moveTo(0, 13); ctx.lineTo(4, -1); ctx.lineTo(0, 1); ctx.lineTo(-4, -1); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = dark ? "#f5f5f7" : "#1d1d1f";
+    ctx.font = "700 11px Inter, sans-serif";
     ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
     ctx.fillText("S", 0, -24);
+    ctx.restore();
     ctx.restore();
     const px = 100 * view.k;
     ctx.save();
@@ -602,11 +615,6 @@ export function mountPlan(host, api) {
     ctx.lineWidth = 1.5 / view.k;
     ctx.strokeRect(p.x, p.y, p.w, p.d);
     ctx.setLineDash([]);
-    ctx.fillStyle = plan.theme === "dark" ? "#aeaeb2" : "#6e6e73";
-    ctx.font = `${13 / view.k}px Inter, sans-serif`;
-    ctx.fillText("Meja parcele", p.x + 12, p.y + 28);
-    const b = builtBox(plan);
-    ctx.fillText("Meja parcele · približek", b.minX, b.minY - 200);
     ctx.restore();
   }
   function drawExisting() {
@@ -713,23 +721,75 @@ export function mountPlan(host, api) {
   }
   function drawRoom(r) {
     const colors = { garaza: "#e7e7ea", dnevna: "#e7f0ff", kuhinja: "#fff4e0", jedilnica: "#fff8ea", kopalnica: "#e5f8f6", spalnica: "#f3e8ff", otroska: "#f7e8ff", hodnik: "#f2f2f7", terasa: "#e8f6e8", shramba: "#f6f0e6", garderoba: "#f3eee6", pralnica: "#e7f3fb", soba: "#f2f2f7" };
-    ctx.fillStyle = r.zone === "obstojece" ? "rgba(228,224,216,.45)" : (colors[r.type] || "#f2f2f7");
-    if (plan.theme === "dark") ctx.fillStyle = "rgba(255,255,255,.06)";
+    ctx.fillStyle = colors[r.type] || "#f3f1ec";
+    if (plan.theme === "dark") ctx.fillStyle = "rgba(255,255,255,.08)";
     ctx.fillRect(r.x, r.y, r.w, r.d);
     if (selected && selected.id === r.id) { ctx.strokeStyle = "#007aff"; ctx.lineWidth = 2 / view.k; ctx.strokeRect(r.x, r.y, r.w, r.d); }
-    ctx.fillStyle = plan.theme === "dark" ? "#f5f5f7" : "#1d1d1f";
-    ctx.font = `600 ${14 / view.k}px Inter, sans-serif`;
+  }
+  function drawLabels() {
+    const rooms = plan.rooms.filter(r => r.floorId === plan.activeFloor);
+    const ranked = rooms.map(r => ({ r, area: Math.abs(r.w * r.d) })).sort((a, b) => b.area - a.area);
+    const used = [];
     ctx.textAlign = "center";
-    const cx = r.x + r.w / 2, cy = r.y + r.d / 2;
-    const tight = view.k < 0.22;
-    ctx.fillText(r.name || typeName(r.type), cx, tight ? cy : cy - 6 / view.k);
-    if (!tight && Math.min(Math.abs(r.w), Math.abs(r.d)) > 140) {
-      ctx.font = `${12 / view.k}px Inter, sans-serif`;
-      ctx.fillStyle = "#6e6e73";
-      ctx.fillText(areaM(roomArea(r)), cx, cy + 12 / view.k);
-      if (Math.min(Math.abs(r.w), Math.abs(r.d)) > 220) ctx.fillText(finishName(r.finish), cx, cy + 28 / view.k);
+    ctx.textBaseline = "middle";
+    for (const { r } of ranked) {
+      const rw = Math.abs(r.w), rd = Math.abs(r.d);
+      const pxW = rw * view.k, pxH = rd * view.k;
+      if (pxW < 34 || pxH < 18) continue;
+      const name = r.name || typeName(r.type);
+      let font = Math.max(9, Math.min(14, Math.floor(pxW / 6.2)));
+      let lines = wrapLabel(name, rw * 0.9, font / view.k);
+      while (lines.length * (font + 2) > pxH * 0.78 && font > 9) {
+        font -= 1;
+        lines = wrapLabel(name, rw * 0.9, font / view.k);
+      }
+      if (lines.length * (font + 2) > pxH * 0.86) lines = [lines[0]];
+      const showArea = pxW >= 86 && pxH >= 54 && (lines.length + 1) * (font + 2) < pxH * 0.9;
+      const area = areaM(roomArea(r));
+      ctx.font = `600 ${font / view.k}px Inter, sans-serif`;
+      const widest = Math.max(...lines.map(line => ctx.measureText(line).width), showArea ? ctx.measureText(area).width : 0);
+      if (widest > rw * 0.94) continue;
+      const blockH = lines.length * (font + 1) + (showArea ? font + 1 : 0);
+      const halfW = (widest / 2 + 2) / view.k;
+      const halfH = (blockH / 2) / view.k;
+      const cx = r.x + r.w / 2;
+      const cy = r.y + r.d / 2;
+      let box = null;
+      for (const shift of [0, -8, 8, -16, 16, -24, 24]) {
+        const y = cy + shift / view.k;
+        if (y - halfH < r.y + 2 || y + halfH > r.y + r.d - 2) continue;
+        const next = { x: cx - halfW, y: y - halfH, w: halfW * 2, h: halfH * 2, cy: y };
+        if (!used.some(u => u.x < next.x + next.w && next.x < u.x + u.w && u.y < next.y + next.h && next.y < u.y + u.h)) { box = next; break; }
+      }
+      if (!box) continue;
+      used.push(box);
+      ctx.fillStyle = plan.theme === "dark" ? "#f5f5f7" : "#1d1d1f";
+      ctx.font = `600 ${font / view.k}px Inter, sans-serif`;
+      lines.forEach((line, i) => {
+        const y = box.cy - (blockH / 2) / view.k + ((i + 0.5) * (font + 1)) / view.k;
+        ctx.fillText(line, cx, y);
+      });
+      if (showArea) {
+        ctx.fillStyle = "#6e6e73";
+        ctx.font = `500 ${Math.max(8, font - 1) / view.k}px Inter, sans-serif`;
+        ctx.fillText(area, cx, box.cy - (blockH / 2) / view.k + (lines.length * (font + 1) + font * 0.45) / view.k);
+      }
     }
     ctx.textAlign = "left";
+    ctx.textBaseline = "alphabetic";
+  }
+  function wrapLabel(text, maxPx, font) {
+    ctx.font = `600 ${font}px Inter, sans-serif`;
+    const words = String(text).split(" ");
+    const lines = [];
+    let line = "";
+    for (const word of words) {
+      const next = line ? line + " " + word : word;
+      if (ctx.measureText(next).width <= maxPx || !line) line = next;
+      else { lines.push(line); line = word; }
+    }
+    if (line) lines.push(line);
+    return lines.slice(0, 3);
   }
   function drawStair(s) {
     const calc = stairMath(activeStairRise(plan), s.run || 27);
@@ -754,21 +814,62 @@ export function mountPlan(host, api) {
       ctx.moveTo(s.x + s.w * 0.7, s.y + 10); ctx.lineTo(s.x + s.w * 0.7, s.y + calc.length - 10);
       ctx.stroke();
     }
-    ctx.fillStyle = "#6e6e73";
-    ctx.font = `${12 / view.k}px Inter, sans-serif`;
-    ctx.fillText("Stopnice", box.x + 6, box.y + 16);
     s.d = alongX ? s.w : calc.length;
   }
   function drawFurn(f) {
-    ctx.fillStyle = plan.theme === "dark" ? "rgba(0,122,255,.2)" : "rgba(0,122,255,.12)";
-    ctx.strokeStyle = selected && selected.id === f.id ? "#007aff" : "#007aff";
-    ctx.lineWidth = 1.2 / view.k;
-    ctx.fillRect(f.x, f.y, f.w, f.d);
-    ctx.strokeRect(f.x, f.y, f.w, f.d);
-    ctx.fillStyle = "#1d1d1f";
-    ctx.font = `${11 / view.k}px Inter, sans-serif`;
-    const name = (FURN.find(i => i[0] === f.kind) || ["", "Kos"])[1];
-    if (view.k >= 0.28 && Math.min(Math.abs(f.w), Math.abs(f.d)) > 90) ctx.fillText(name, f.x + 4, f.y + 16);
+    const w = f.w, d = f.d;
+    const on = selected && selected.id === f.id;
+    ctx.save();
+    ctx.translate(f.x, f.y);
+    ctx.fillStyle = plan.theme === "dark" ? "#3a3a3c" : "#f7f4ee";
+    ctx.strokeStyle = on ? "#007aff" : "#5c564e";
+    ctx.lineWidth = 1.25 / view.k;
+    const box = () => { ctx.fillRect(0, 0, w, d); ctx.strokeRect(0, 0, w, d); };
+    const oval = (x, y, rw, rh) => { ctx.beginPath(); ctx.ellipse(x, y, Math.max(1, rw), Math.max(1, rh), 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke(); };
+    if (f.kind === "postelja" || f.kind === "enojna") {
+      box();
+      ctx.strokeRect(w * 0.08, d * 0.08, w * 0.84, d * 0.28);
+      ctx.beginPath(); ctx.moveTo(w * 0.5, d * 0.4); ctx.lineTo(w * 0.5, d * 0.92); ctx.stroke();
+    } else if (f.kind === "kavc" || f.kind === "fotelj") {
+      box();
+      ctx.strokeRect(w * 0.08, d * 0.1, w * 0.84, d * 0.32);
+      const seats = f.kind === "fotelj" ? 1 : 2;
+      for (let i = 0; i < seats; i++) ctx.strokeRect(w * (0.08 + i * 0.84 / seats), d * 0.5, w * 0.84 / seats - 4, d * 0.38);
+    } else if (f.kind === "miza") {
+      ctx.strokeRect(w * 0.12, d * 0.12, w * 0.76, d * 0.76);
+    } else if (f.kind === "stol") {
+      oval(w / 2, d / 2, w * 0.38, d * 0.38);
+    } else if (f.kind === "kuhinja" || f.kind === "polica" || f.kind === "omara") {
+      box();
+      ctx.beginPath(); ctx.moveTo(0, d * 0.62); ctx.lineTo(w, d * 0.62); ctx.stroke();
+    } else if (f.kind === "korito" || f.kind === "umivalnik") {
+      box();
+      const basins = f.kind === "umivalnik" && w > 90 ? 2 : 1;
+      for (let i = 0; i < basins; i++) oval(w * ((i + 1) / (basins + 1)), d * 0.55, w * 0.22, d * 0.28);
+    } else if (f.kind === "wc") {
+      ctx.strokeRect(w * 0.22, 0, w * 0.56, d * 0.26);
+      oval(w / 2, d * 0.64, w * 0.36, d * 0.3);
+    } else if (f.kind === "tus") {
+      box();
+      ctx.beginPath(); ctx.moveTo(2, 2); ctx.lineTo(w - 2, d - 2); ctx.moveTo(w - 2, 2); ctx.lineTo(2, d - 2); ctx.stroke();
+    } else if (f.kind === "kad") {
+      box();
+      ctx.strokeRect(w * 0.1, d * 0.14, w * 0.8, d * 0.72);
+    } else if (f.kind === "avto") {
+      box();
+      ctx.strokeRect(w * 0.15, d * 0.18, w * 0.7, d * 0.22);
+      ctx.strokeRect(w * 0.15, d * 0.6, w * 0.7, d * 0.18);
+    } else if (f.kind === "preproga") {
+      ctx.setLineDash([4 / view.k, 3 / view.k]);
+      ctx.strokeRect(0, 0, w, d);
+      ctx.setLineDash([]);
+    } else if (f.kind === "lezalnik") {
+      box();
+      ctx.beginPath(); ctx.moveTo(w * 0.2, d * 0.15); ctx.lineTo(w * 0.8, d * 0.85); ctx.stroke();
+    } else {
+      box();
+    }
+    ctx.restore();
   }
   function drawMep(m) {
     ctx.save();
@@ -812,10 +913,25 @@ export function mountPlan(host, api) {
       minX = Math.min(minX, w.x1, w.x2); minY = Math.min(minY, w.y1, w.y2);
       maxX = Math.max(maxX, w.x1, w.x2); maxY = Math.max(maxY, w.y1, w.y2);
     }
-    const b = Number.isFinite(minX) ? { minX, minY, maxX, maxY } : outerBox(plan, plan.activeFloor);
-    const o = 90;
-    dimLine(b.minX, b.maxY + o, b.maxX, b.maxY + o, meters(b.maxX - b.minX));
-    dimLine(b.maxX + o, b.minY, b.maxX + o, b.maxY, meters(b.maxY - b.minY));
+    if (!Number.isFinite(minX)) return;
+    const outer = contentBounds();
+    const y = Math.max(maxY, outer.maxY) + 70;
+    const x = Math.max(maxX, outer.maxX) + 70;
+    ctx.strokeStyle = "#007aff";
+    ctx.fillStyle = "#007aff";
+    ctx.lineWidth = 1 / view.k;
+    ctx.font = `600 ${12 / view.k}px Inter, sans-serif`;
+    ctx.textAlign = "center";
+    ctx.textBaseline = "alphabetic";
+    ctx.beginPath(); ctx.moveTo(minX, y); ctx.lineTo(maxX, y); ctx.stroke();
+    ctx.fillText(meters(maxX - minX), (minX + maxX) / 2, y - 6 / view.k);
+    ctx.beginPath(); ctx.moveTo(x, minY); ctx.lineTo(x, maxY); ctx.stroke();
+    ctx.save();
+    ctx.translate(x + 14 / view.k, (minY + maxY) / 2);
+    ctx.rotate(-Math.PI / 2);
+    ctx.fillText(meters(maxY - minY), 0, 0);
+    ctx.restore();
+    ctx.textAlign = "left";
   }
   function drawSetbacks() {
     const s = setbacks(plan);
@@ -988,7 +1104,7 @@ export function mountPlan(host, api) {
     host.querySelector("#planGroups").innerHTML = Object.entries({ risba: "Risanje", oprema: "Oprema", pogled: "Pogled", vec: "Več" }).map(([id, label]) => `<button type="button" class="chip ${plan.group === id ? "on" : ""}" data-pact="group" data-id="${id}">${label}</button>`).join("");
     host.querySelector("#planTools").innerHTML = (TOOLS[plan.group] || []).map(([id, label]) => {
       const on = (plan.group === "risba" || plan.group === "oprema") ? plan.tool === id : (id === "v2d" && plan.mode === "2d") || (id === "v3d" && plan.mode === "3d") || (id === "vsec" && plan.mode === "prerez") || (id === "vfac" && plan.mode === "fasada") || (id === "walk" && plan.walk) || (id === "sun" && plan.sun) || (plan.panel === id);
-      return `<button type="button" class="plan-tool ${on ? "on" : ""}" data-pact="tool" data-id="${id}"><b>${glyph(id)}</b><span>${label}</span></button>`;
+      return `<button type="button" class="plan-tool ${on ? "on" : ""}" data-pact="tool" data-id="${id}" title="${label}" aria-label="${label}"><b>${glyph(id)}</b></button>`;
     }).join("");
     const net = floorNet(plan, plan.activeFloor);
     const gross = extensionGross(plan) / 10000;
@@ -1096,7 +1212,7 @@ export function mountPlan(host, api) {
     return heightsPanel();
   }
   function layerPanel() {
-    const names = [["stene", "Stene"], ["odprtine", "Odprtine"], ["prostori", "Prostori"], ["pohistvo", "Pohištvo"], ["instalacije", "Inštalacije"], ["stopnice", "Stopnice"], ["mere", "Mere"], ["parcela", "Parcela"], ["obstojece", "Obstoječe"]];
+    const names = [["stene", "Stene"], ["odprtine", "Odprtine"], ["prostori", "Prostori"], ["pohistvo", "Pohištvo"], ["instalacije", "Inštalacije"], ["stopnice", "Stopnice"], ["mere", "Mere"], ["odmiki", "Odmiki"], ["parcela", "Parcela"], ["obstojece", "Obstoječe"]];
     return `<div class="plan-card"><b>Plasti</b><div class="stack">${names.map(([id, name]) => `<label class="check"><input type="checkbox" data-pact="layer" data-id="${id}" ${plan.layers[id] !== false ? "checked" : ""}><span>${name}</span></label>`).join("")}</div></div>`;
   }
   function estimatePanel() {
@@ -1537,9 +1653,9 @@ export function mountPlan(host, api) {
     const scene = new THREE.Scene();
     scene.background = new THREE.Color(plan.theme === "dark" ? 0x1c1c1e : 0xe9e9ee);
     const camera = new THREE.PerspectiveCamera(45, 1, 0.1, 200);
-    camera.position.set(24, 16, 28);
+    camera.position.set(30, 20, 34);
     const controls = new OrbitControls(camera, renderer.domElement);
-    controls.target.set(9, 2.2, 6.5);
+    controls.target.set(9, 2.4, 6.5);
     controls.maxPolarAngle = Math.PI / 2.05;
     const amb = new THREE.HemisphereLight(0xf4f7ff, 0x8a8075, 0.85);
     const sunL = new THREE.DirectionalLight(0xfff2dd, 1.15);

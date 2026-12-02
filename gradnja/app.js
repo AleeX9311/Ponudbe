@@ -1000,7 +1000,7 @@ function moreHtml() {
   ];
   return `<div class="tiles">${tiles.map(([view, glyph, title, text]) => `<button type="button" class="tile" data-go="${view}"><span class="tile-icon">${icon(glyph)}</span><span class="tile-copy"><b>${title}</b><small>${text}</small></span>${icon("arrow")}</button>`).join("")}
     <a class="tile" href="../"><span class="tile-icon">${icon("home")}</span><span class="tile-copy"><b>Primerjalnik ponudb</b><small>PDF-ji in fotografije ponudb</small></span>${icon("arrow")}</a>
-    <p class="muted small">Različica 4. Načrt je približen in ga lahko popraviš. V oblak gre po prijavi.</p></div>`;
+    <p class="muted small">Različica 5. Načrt je približen in ga lahko popraviš. V oblak gre po prijavi.</p></div>`;
 }
 function backupHtml() {
   return `<div class="stack">
